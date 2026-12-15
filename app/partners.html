@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Restaurants · DinePass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../assets/tw.js"></script>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/icons.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/customer.js"></script>
+</head>
+<body class="text-ink font-sans" data-need="session">
+<main class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-10">
+  <div class="flex flex-wrap items-end justify-between gap-4 rise">
+    <div>
+      <p class="eyebrow">Kolkata · <span id="n-live"></span> partners</p>
+      <h1 class="mt-1.5 text-[30px] sm:text-[40px] leading-[1.05] font-extrabold tracking-tight">Restaurants</h1>
+    </div>
+    <div class="glass w-full sm:w-96 h-12 rounded-2xl px-4 flex items-center gap-2 focus-within:ring-2 focus-within:ring-brand-200">
+      <span class="text-ink-4" data-icon="search" data-cls="w-[18px] h-[18px]"></span>
+      <label for="q" class="sr-only">Search restaurants</label>
+      <input id="q" placeholder="Search name, area or cuisine" class="flex-1 min-w-0 bg-transparent outline-none text-sm">
+    </div>
+  </div>
+
+  <div class="mt-6 flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1" id="filters">
+    <button class="chip !pl-4 press" aria-pressed="true" data-f="all">All</button>
+    <button class="chip !pl-4 press" aria-pressed="false" data-f="mine">With my coupons</button>
+  </div>
+
+  <ul id="list" class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></ul>
+</main>
+<script>
+  const s = DP.guard();
+  if (s) {
+    DP.header('explore'); DP.footer();
+    const live = DP.restaurants.filter((r) => r.status === 'live');
+    document.getElementById('n-live').textContent = live.length;
+    const q = document.getElementById('q');
+    let f = 'all';
+    function render() {
+      const t = q.value.trim().toLowerCase();
+      const rows = live.map((r) => ({ r, mine: (s.coupons || []).filter((c) => c.status === 'available' && c.restaurantId === r.id).length }))
+        .filter(({ r, mine }) => (!t || (r.name + r.area + r.cuisine).toLowerCase().includes(t)) && (f === 'all' || mine > 0));
+      document.getElementById('list').innerHTML = rows.map(({ r, mine }, i) => {
+        const offers = DP.offers.filter((o) => o.active && o.restaurantId === r.id);
+        const best = offers.map(DP.offerValue)[0];
+        return `<li class="vt-wrap" style="animation: rise .5s var(--ease-out) ${i * 45}ms both">
+          <div class="rounded-[22px] overflow-hidden bg-white h-full flex flex-col">
+            ${DP.cover(r, `<div class="relative h-full p-5 flex flex-col justify-between">
+              <div class="flex justify-between items-start">${DP.logoBadge(r, 'w-11 h-11 text-sm')}${best ? `<span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-white text-ink">Up to ${best.big} ${best.small.toLowerCase()}</span>` : ''}</div>
+              <div><p class="text-xl font-extrabold tracking-tight drop">${r.name}</p><p class="text-sm text-white/80">${r.cuisine}</p></div></div>`, 'h-44')}
+            <div class="p-5 flex-1 flex flex-col">
+              <p class="text-sm text-ink-3 flex items-center gap-1.5">${icon('mapPin', 'w-4 h-4')} ${r.area}, Kolkata</p>
+              <ul class="mt-3 space-y-2 flex-1">${offers.map((o) => `<li class="flex items-center gap-2 text-sm text-ink-2"><span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-600 grid place-items-center">${icon('ticket', 'w-3.5 h-3.5')}</span>${o.title}</li>`).join('')}</ul>
+              <div class="mt-5 flex items-center justify-between gap-3">
+                <span class="text-sm font-bold tnum ${mine ? 'text-brand-600' : 'text-ink-4'}">${mine ? mine + ' coupons yours' : 'No coupons left'}</span>
+                ${mine && s.membership ? `<a href="redeem.html?r=${r.id}" class="btn-glow press inline-flex items-center gap-1.5 h-10 px-4 rounded-xl text-white text-sm font-semibold">${icon('scan', 'w-4 h-4')} Redeem here</a>` : ''}
+              </div>
+            </div>
+          </div>
+        </li>`;
+      }).join('') || `<li class="sm:col-span-2 lg:col-span-3 tile p-10 text-center text-sm text-ink-3">No restaurants match “${DP.esc(q.value)}”.</li>`;
+    }
+    document.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { f = b.dataset.f; document.querySelectorAll('[data-f]').forEach((x) => x.setAttribute('aria-pressed', x === b)); render(); }));
+    q.addEventListener('input', render);
+    render();
+  }
+</script>
+</body>
+</html>

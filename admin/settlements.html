@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Settlements · DinePass Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../assets/tw.js"></script>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/icons.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/admin.js"></script>
+<style>
+  .flow-dot { offset-rotate: 0deg; animation: travel 3.2s linear infinite; }
+  @keyframes travel { from { left: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } to { left: 100%; opacity: 0; } }
+</style>
+</head>
+<body class="bg-ground text-ink font-sans">
+<div class="lg:pl-[248px] min-h-screen">
+  <header id="topbar"></header>
+  <main class="px-4 sm:px-8 py-8 max-w-[1400px]">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div id="pagehead"></div>
+      <button id="run" class="press inline-flex items-center gap-2 h-11 px-4 rounded-xl bg-ink text-white text-sm font-semibold"><span data-icon="bank" data-cls="w-4 h-4"></span> Run settlement now</button>
+    </div>
+
+    <!-- Where the money goes -->
+    <section class="mt-6 rounded-2xl bg-white border border-line p-5 rise" style="--i:1">
+      <h2 class="font-bold">Where each rupee goes</h2>
+      <p class="text-xs text-ink-3">Example: a ₹1,240 bill with a 50% coupon capped at ₹200</p>
+      <div class="mt-5 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-3">
+        <div class="rounded-2xl border border-line p-4"><p class="text-xs font-semibold text-ink-3 flex items-center gap-1.5"><span data-icon="user" data-cls="w-4 h-4"></span> Customer pays online</p><p class="mt-1 text-2xl font-extrabold tnum">₹1,040</p><p class="text-xs text-ink-3">UPI or card, after the ₹200 coupon</p></div>
+        <div class="relative h-6 md:w-24 hidden md:block" aria-hidden="true"><span class="absolute inset-x-0 top-1/2 border-t-2 border-dashed border-line"></span><span class="flow-dot absolute top-1/2 -mt-1.5 w-3 h-3 rounded-full bg-brand-500"></span></div>
+        <div class="rounded-2xl bg-brand-900 text-white p-4"><p class="text-xs font-semibold text-brand-200 flex items-center gap-1.5"><span data-icon="shield" data-cls="w-4 h-4"></span> Held by DinePass</p><p class="mt-1 text-2xl font-extrabold tnum">₹1,040</p><p class="text-xs text-brand-200">Razorpay route account, released T+1</p></div>
+        <div class="relative h-6 md:w-24 hidden md:block" aria-hidden="true"><span class="absolute inset-x-0 top-1/2 border-t-2 border-dashed border-line"></span><span class="flow-dot absolute top-1/2 -mt-1.5 w-3 h-3 rounded-full bg-mint-500" style="animation-delay:1.6s"></span></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-2xl bg-mint-50 p-3"><p class="text-[11px] font-semibold text-mint-700">Restaurant</p><p class="text-lg font-extrabold tnum text-mint-700">₹957</p><p class="text-[11px] text-mint-700/80">less 8% fee</p></div>
+          <div class="rounded-2xl bg-ground p-3"><p class="text-[11px] font-semibold text-ink-3">Platform fee</p><p class="text-lg font-extrabold tnum">₹83</p><p class="text-[11px] text-ink-3">DinePass income</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-4 stagger" id="sum"></section>
+
+    <div class="mt-4 grid grid-cols-1 2xl:grid-cols-[1fr_420px] gap-4 items-start">
+      <section class="rounded-2xl bg-white border border-line min-w-0">
+        <div class="p-5 pb-3 flex items-center justify-between gap-3">
+          <div><h2 class="font-bold">Restaurant payouts</h2><p class="text-xs text-ink-3">This cycle · settles tomorrow at 11:00</p></div>
+          <button id="csv" class="press inline-flex items-center gap-2 h-10 px-3.5 rounded-xl border border-line text-[13px] font-semibold"><span data-icon="download" data-cls="w-4 h-4"></span> CSV</button>
+        </div>
+        <div class="scroll-x">
+          <table class="w-full min-w-[820px] text-sm">
+            <thead><tr class="text-left text-[11px] font-bold uppercase tracking-[.1em] text-ink-4 border-y border-line"><th class="py-3 pl-5">Restaurant</th><th>Bank</th><th class="text-right">Collected</th><th class="text-right">Fee 8%</th><th class="text-right">Net payout</th><th class="pl-6">Status</th><th class="pr-5 text-right">Control</th></tr></thead>
+            <tbody id="rows" class="divide-y divide-line"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="rounded-2xl bg-white border border-line p-5">
+        <div class="flex items-center justify-between"><h2 class="font-bold">Refunds &amp; disputes</h2><span class="text-xs font-bold tnum px-2 py-0.5 rounded-full bg-amber-50 text-amber-700" id="open-n"></span></div>
+        <ul class="mt-4 space-y-3" id="disputes"></ul>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  DP.admin({ page: 'settlements.html', title: 'Settlements & refunds', subtitle: 'Restaurant payouts, holds, refunds and disputes. Nothing leaves without a record.' });
+  const FEE = 0.08;
+  const rest = DP.restaurants.filter((r) => r.payout > 0).map((r) => ({ ...r, gross: Math.round(r.payout / (1 - FEE)), paidOut: false }));
+
+  function sum() {
+    const live = rest.filter((r) => !r.hold && !r.paidOut);
+    const card = (l, v, f, tone = '') => `<article class="rounded-2xl bg-white border border-line p-5"><p class="text-[13px] font-semibold text-ink-3">${l}</p><p class="mt-1.5 text-2xl font-extrabold tnum ${tone}">${v}</p><p class="mt-1 text-xs text-ink-3">${f}</p></article>`;
+    document.getElementById('sum').innerHTML =
+      card('To settle tomorrow', DP.compact(live.reduce((a, r) => a + r.payout, 0)), live.length + ' restaurants') +
+      card('On hold', DP.compact(rest.filter((r) => r.hold).reduce((a, r) => a + r.payout, 0)), rest.filter((r) => r.hold).length + ' restaurant held', 'text-rose-700') +
+      card('Platform fee this cycle', DP.compact(rest.reduce((a, r) => a + (r.gross - r.payout), 0)), '8% of collected bills') +
+      card('Refunded this month', DP.inr(DP.redemptions.filter((r) => r.status === 'refunded').reduce((a, r) => a + r.paid, 0)), 'Back to the original UPI or card');
+  }
+
+  function render() {
+    document.getElementById('rows').innerHTML = rest.map((r) => `
+      <tr>
+        <td class="py-3 pl-5"><div class="flex items-center gap-3"><span class="w-8 h-8 rounded-lg grid place-items-center text-white text-[10px] font-bold" style="background:${r.tone}">${r.initials}</span><div><p class="font-semibold whitespace-nowrap">${r.name}</p><p class="text-[11px] text-ink-4 font-mono">${r.id}</p></div></div></td>
+        <td class="text-ink-2 whitespace-nowrap">${r.bank}</td>
+        <td class="text-right tnum">${DP.inr(r.gross)}</td>
+        <td class="text-right tnum text-ink-3">− ${DP.inr(r.gross - r.payout)}</td>
+        <td class="text-right tnum font-bold">${DP.inr(r.payout)}</td>
+        <td class="pl-6">${r.paidOut ? DP.pill('settled') : r.hold ? DP.pill('hold') : DP.pill('pending')}</td>
+        <td class="pr-5 text-right">${r.paidOut ? '<span class="text-xs text-ink-4">Paid</span>' : `<button data-h="${r.id}" class="press inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold ${r.hold ? 'bg-mint-50 text-mint-700' : 'border border-line text-ink-2'}">${icon(r.hold ? 'play' : 'pause', 'w-3.5 h-3.5')} ${r.hold ? 'Release' : 'Hold'}</button>`}</td>
+      </tr>`).join('');
+    document.querySelectorAll('[data-h]').forEach((b) => b.addEventListener('click', () => {
+      const r = rest.find((x) => x.id === b.dataset.h);
+      if (r.hold) { r.hold = false; sum(); render(); DP.toast(r.name + ' released for tomorrow\'s settlement'); return; }
+      DP.confirm({ title: 'Hold ' + DP.inr(r.payout) + ' for ' + r.name + '?', body: 'The payout skips settlement runs until you release it. The restaurant sees "On hold" in their statement.', cta: 'Hold payout', tone: 'danger', onOk: () => { r.hold = true; sum(); render(); DP.toast('Payout held'); } });
+    }));
+  }
+
+  function disputes() {
+    document.getElementById('open-n').textContent = DP.disputes.filter((d) => d.status === 'open').length + ' open';
+    document.getElementById('disputes').innerHTML = DP.disputes.map((d) => `
+      <li class="rounded-2xl border border-line p-4 ${d.status !== 'open' ? 'opacity-60' : ''}">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0"><p class="text-[13px] font-bold">${d.type} <span class="font-mono text-[11px] text-ink-4 font-semibold ml-1">${d.id}</span></p><p class="text-xs text-ink-3 mt-0.5">${d.customer} · <span class="tnum">${d.phone}</span> · ${d.opened}</p></div>
+          <p class="text-sm font-extrabold tnum shrink-0">${DP.inr(d.amount)}</p>
+        </div>
+        <p class="mt-2 text-[13px] text-ink-2">“${d.reason}”</p>
+        <p class="mt-1 text-[11px] text-ink-4">Ref <span class="font-mono">${d.ref}</span>${d.restaurant !== '—' ? ' · ' + d.restaurant : ''}</p>
+        ${d.status === 'open' ? `<div class="mt-3 flex gap-2">
+          <button data-rej="${d.id}" class="press flex-1 h-9 rounded-lg border border-line text-xs font-semibold">Reject</button>
+          <button data-ok="${d.id}" class="press flex-1 h-9 rounded-lg bg-ink text-white text-xs font-semibold">Approve refund</button>
+        </div>` : `<div class="mt-2">${DP.pill(d.status)}</div>`}
+      </li>`).join('');
+    document.querySelectorAll('[data-ok]').forEach((b) => b.addEventListener('click', () => {
+      const d = DP.disputes.find((x) => x.id === b.dataset.ok);
+      DP.confirm({ title: 'Refund ' + DP.inr(d.amount) + ' to ' + d.customer + '?', body: 'Refunds go back to the original payment method in 3–5 working days. ' + (d.restaurant !== '—' ? 'The amount is deducted from ' + d.restaurant + '\'s next payout.' : 'The membership and its coupons are cancelled.'), cta: 'Approve refund', onOk: () => { d.status = 'refunded'; disputes(); DP.toast('Refund approved for ' + d.id); } });
+    }));
+    document.querySelectorAll('[data-rej]').forEach((b) => b.addEventListener('click', () => { const d = DP.disputes.find((x) => x.id === b.dataset.rej); d.status = 'rejected'; disputes(); DP.toast(d.id + ' rejected. Customer notified by SMS.'); }));
+  }
+
+  document.getElementById('run').addEventListener('click', () => {
+    const live = rest.filter((r) => !r.hold && !r.paidOut);
+    if (!live.length) return DP.toast('Nothing left to settle', 'warn');
+    DP.confirm({ title: 'Settle ' + DP.inr(live.reduce((a, r) => a + r.payout, 0)) + ' now?', body: live.length + ' restaurants will be paid to their verified bank accounts. Held payouts are skipped.', cta: 'Settle now', onOk: () => { live.forEach((r) => (r.paidOut = true)); sum(); render(); DP.toast('Settlement sent to ' + live.length + ' restaurants'); } });
+  });
+  document.getElementById('csv').addEventListener('click', () => DP.exportReport('restaurants'));
+  sum(); render(); disputes();
+</script>
+</body>
+</html>

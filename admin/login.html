@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin sign in · DinePass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../assets/tw.js"></script>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/icons.js"></script>
+<script src="../assets/data.js"></script>
+</head>
+<body class="bg-ground text-ink font-sans">
+<main class="min-h-screen flex flex-col items-center justify-center px-4 py-12">
+  <div class="w-full max-w-sm rise">
+    <div class="flex items-center gap-2.5 justify-center">
+      <span data-logo data-cls="w-10 h-10"></span>
+      <span class="font-bold text-xl">DinePass</span>
+      <span class="text-[10px] font-bold uppercase tracking-[.1em] text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded-md">Admin</span>
+    </div>
+
+    <form id="f" class="mt-8 rounded-2xl bg-white border border-line p-7" novalidate>
+      <h1 class="text-xl font-extrabold tracking-tight">Sign in to the admin panel</h1>
+      <p class="mt-1 text-sm text-ink-3">For DinePass staff only.</p>
+
+      <label for="email" class="block mt-6 text-sm font-semibold text-ink-2">Work email</label>
+      <input id="email" type="email" autocomplete="username" placeholder="you@company.in" class="mt-2 w-full h-11 px-3.5 rounded-lg border border-line focus:border-brand-500 focus:shadow-focus outline-none text-sm">
+
+      <div class="mt-4 flex items-center justify-between">
+        <label for="pw" class="text-sm font-semibold text-ink-2">Password</label>
+        <button type="button" class="text-xs font-semibold text-brand-600 hover:underline" id="forgot">Forgot?</button>
+      </div>
+      <input id="pw" type="password" autocomplete="current-password" class="mt-2 w-full h-11 px-3.5 rounded-lg border border-line focus:border-brand-500 focus:shadow-focus outline-none text-sm">
+
+      <p id="err" class="hidden mt-3 text-[13px] font-medium text-rose-600">Enter your work email and password.</p>
+
+      <button id="go" class="press mt-6 w-full h-11 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm">Sign in</button>
+      <p class="mt-4 text-xs text-ink-4 text-center">Prototype: any email and password work.</p>
+    </form>
+
+    <p class="mt-6 text-center text-xs text-ink-4">Customers don't sign in here. They use the DinePass website.</p>
+  </div>
+</main>
+<script>
+  try { if (localStorage.getItem('dinepass.admin')) location.replace('index.html'); } catch (e) {}
+  document.getElementById('forgot').addEventListener('click', () => DP.toast('A reset link goes to your work email'));
+  document.getElementById('f').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim(), pw = document.getElementById('pw').value;
+    if (!/.+@.+\..+/.test(email) || !pw) { document.getElementById('err').classList.remove('hidden'); return; }
+    document.getElementById('go').innerHTML = '<span class="inline-block w-5 h-5 rounded-full border-2 border-white/40 border-t-white spin align-middle"></span>';
+    try { localStorage.setItem('dinepass.admin', '1'); } catch (e) {}
+    setTimeout(() => (location.href = 'index.html'), 600);
+  });
+</script>
+</body>
+</html>

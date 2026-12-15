@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DinePass Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="assets/tw.js"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/icons.js"></script>
+</head>
+<body class="bg-ground text-ink font-sans">
+<main class="mx-auto max-w-6xl px-4 sm:px-8 py-10 sm:py-14">
+  <header class="flex items-center justify-between rise">
+    <span class="flex items-center gap-2.5 font-bold text-lg"><span data-logo data-cls="w-9 h-9"></span> DinePass</span>
+    <span class="text-xs font-semibold text-ink-3 bg-white shadow-card px-3 py-1.5 rounded-full">Clickable prototype · sample data</span>
+  </header>
+
+  <section class="mt-12 max-w-3xl rise" style="--i:1">
+    <h1 class="text-[40px] sm:text-[56px] leading-[1.02] font-extrabold tracking-tight">Coupon memberships with no cash in the middle.</h1>
+    <p class="mt-5 text-lg text-ink-2 max-w-[56ch]">Field staff still sell door to door, but every rupee is paid online, every coupon is tied to one restaurant's QR, and every sale is credited to the person who made it.</p>
+  </section>
+
+  <section class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-4">
+    <a href="app/login.html?ref=AGT-RD07" class="lift-hover group relative overflow-hidden rounded-[28px] bg-brand-900 text-white p-7 min-h-[260px] flex flex-col rise" style="--i:2">
+      <div class="member-card absolute inset-0 opacity-60" aria-hidden="true"></div>
+      <div class="relative flex items-center gap-2 text-brand-200 text-sm font-semibold"><span data-icon="phone" data-cls="w-4 h-4"></span> Customer web app · works on any screen</div>
+      <h2 class="relative mt-3 text-3xl font-extrabold">Member wallet</h2>
+      <p class="relative mt-2 text-brand-100/90 max-w-[40ch]">OTP sign-in from a field partner's link, buy a plan, coupon wallet, scan-and-pay at the restaurant, receipts, number recovery.</p>
+      <span class="relative mt-auto pt-6 inline-flex items-center gap-2 font-semibold">Open as a new customer <span class="transition group-hover:translate-x-1" data-icon="arrowRight" data-cls="w-4 h-4"></span></span>
+    </a>
+    <a href="admin/login.html" class="lift-hover group rounded-[28px] bg-white shadow-card p-7 min-h-[260px] flex flex-col rise" style="--i:3">
+      <div class="flex items-center gap-2 text-ink-3 text-sm font-semibold"><span data-icon="grid" data-cls="w-4 h-4"></span> Admin panel · desktop and tablet</div>
+      <h2 class="mt-3 text-3xl font-extrabold">Owner console</h2>
+      <p class="mt-2 text-ink-3 max-w-[40ch]">Revenue, field partner commissions, restaurant onboarding and QR codes, coupon rules, redemption log, payouts with hold controls, CSV exports.</p>
+      <span class="mt-auto pt-6 inline-flex items-center gap-2 font-semibold text-brand-600">Open dashboard <span class="transition group-hover:translate-x-1" data-icon="arrowRight" data-cls="w-4 h-4"></span></span>
+    </a>
+  </section>
+
+  <section class="mt-14 rise" style="--i:4">
+    <h2 class="text-xl font-bold">How a coupon moves</h2>
+    <ol class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <li class="rounded-[22px] bg-white shadow-card p-5"><span class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 grid place-items-center" data-icon="users"></span><p class="mt-4 text-xs font-bold text-ink-4">1 · Field partner</p><p class="mt-1 font-semibold">Shares their QR or link</p><p class="mt-1 text-sm text-ink-3">The referral code rides along. The partner never takes money.</p></li>
+      <li class="rounded-[22px] bg-white shadow-card p-5"><span class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 grid place-items-center" data-icon="wallet"></span><p class="mt-4 text-xs font-bold text-ink-4">2 · Customer</p><p class="mt-1 font-semibold">Pays online, gets coupons</p><p class="mt-1 text-sm text-ink-3">UPI or card via Razorpay. Commission is booked the same second.</p></li>
+      <li class="rounded-[22px] bg-white shadow-card p-5"><span class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 grid place-items-center" data-icon="qr"></span><p class="mt-4 text-xs font-bold text-ink-4">3 · Restaurant</p><p class="mt-1 font-semibold">Scan, discount, pay</p><p class="mt-1 text-sm text-ink-3">The counter QR unlocks that restaurant's coupons only. A live code proves it to the cashier.</p></li>
+      <li class="rounded-[22px] bg-white shadow-card p-5"><span class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 grid place-items-center" data-icon="scale"></span><p class="mt-4 text-xs font-bold text-ink-4">4 · Owner</p><p class="mt-1 font-semibold">Sees and settles it all</p><p class="mt-1 text-sm text-ink-3">Payout next day less the platform fee, with holds and refunds on record.</p></li>
+    </ol>
+  </section>
+
+  <footer class="mt-14 pt-6 border-t border-line text-xs text-ink-4 flex flex-wrap gap-x-6 gap-y-2">
+    <span>HTML · Tailwind · vanilla JS. No backend; data resets with “Reset demo data” in Account.</span>
+    <span>Tip: on the sign-in screen, “Open demo” loads a member with history.</span>
+  </footer>
+</main>
+</body>
+</html>

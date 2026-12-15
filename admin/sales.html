@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Field partners · DinePass Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../assets/tw.js"></script>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/app.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../assets/icons.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/admin.js"></script>
+</head>
+<body class="bg-ground text-ink font-sans">
+<div class="lg:pl-[248px] min-h-screen">
+  <header id="topbar"></header>
+  <main class="px-4 sm:px-8 py-8 max-w-[1400px]">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div id="pagehead"></div>
+      <button id="add" class="press inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold"><span data-icon="plus" data-cls="w-4 h-4"></span> Add field partner</button>
+    </div>
+
+    <section class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4 stagger" id="sum"></section>
+
+    <section class="mt-4 rounded-2xl bg-white border border-line rise" style="--i:4">
+      <div class="p-4 flex flex-wrap items-center gap-3 border-b border-line">
+        <div class="flex items-center gap-2 h-10 flex-1 min-w-[220px] max-w-sm px-3.5 rounded-xl border border-line focus-within:border-brand-400 focus-within:shadow-focus">
+          <span class="text-ink-4" data-icon="search" data-cls="w-4 h-4"></span>
+          <label for="q" class="sr-only">Search field partners</label>
+          <input id="q" placeholder="Name, code or mobile" class="flex-1 min-w-0 bg-transparent outline-none text-[13px]">
+        </div>
+        <label for="area" class="sr-only">Area</label>
+        <select id="area" class="h-10 px-3 rounded-xl border border-line text-[13px] font-semibold text-ink-2 bg-white"></select>
+        <label class="inline-flex items-center gap-2 text-[13px] font-semibold text-ink-2"><input type="checkbox" id="dueonly" class="w-4 h-4 accent-brand-600"> Only with dues</label>
+        <button id="csv" class="ml-auto press inline-flex items-center gap-2 h-10 px-3.5 rounded-xl border border-line text-[13px] font-semibold"><span data-icon="download" data-cls="w-4 h-4"></span> CSV</button>
+      </div>
+      <div class="scroll-x">
+        <table class="w-full min-w-[980px] text-sm">
+          <thead><tr class="text-left text-[11px] font-bold uppercase tracking-[.1em] text-ink-4 border-b border-line">
+            <th class="py-3 pl-5">Field partner</th><th>Referral code</th><th>Area</th>
+            <th class="text-right">Sold</th><th class="text-right">Revenue</th><th class="text-right">Rate</th><th class="text-right">Earned</th><th class="text-right">Paid</th><th class="text-right">Due</th><th class="pr-5"></th></tr></thead>
+          <tbody id="rows" class="divide-y divide-line"></tbody>
+        </table>
+      </div>
+      <p class="px-5 py-3 text-xs text-ink-4 border-t border-line" id="foot"></p>
+    </section>
+  </main>
+</div>
+
+<script>
+  DP.admin({ page: 'sales.html', title: 'Field partners', subtitle: 'Sales staff are credited only when a customer pays online with their code. No cash changes hands.' });
+
+  const areas = [...new Set(DP.agents.map((a) => a.area))].sort();
+  document.getElementById('area').innerHTML = '<option value="">All areas</option>' + areas.map((a) => `<option>${a}</option>`).join('');
+
+  function summary() {
+    const act = DP.agents.filter((a) => a.active);
+    const sold = DP.agents.reduce((s, a) => s + a.sold, 0);
+    const earned = DP.agents.reduce((s, a) => s + DP.agentStats(a).earned, 0);
+    const due = DP.agents.reduce((s, a) => s + DP.agentStats(a).due, 0);
+    const card = (l, v, f) => `<article class="rounded-2xl bg-white border border-line p-5"><p class="text-[13px] font-semibold text-ink-3">${l}</p><p class="mt-1.5 text-2xl font-extrabold tnum">${v}</p><p class="mt-1 text-xs text-ink-3">${f}</p></article>`;
+    document.getElementById('sum').innerHTML =
+      card('Active partners', act.length, (DP.agents.length - act.length) + ' inactive') +
+      card('Sold with a code', sold.toLocaleString('en-IN'), 'of 1,214 total memberships') +
+      card('Commission earned', DP.compact(earned), 'Calculated per paid membership') +
+      card('Due this cycle', DP.inr(due), 'Pays out on 20 Dec');
+  }
+
+  function render() {
+    const q = document.getElementById('q').value.trim().toLowerCase();
+    const area = document.getElementById('area').value;
+    const dueOnly = document.getElementById('dueonly').checked;
+    const rows = DP.agents.filter((a) => (!q || (a.name + a.code + a.phone.replace(/\s/g, '')).toLowerCase().includes(q.replace(/\s/g, ''))) && (!area || a.area === area) && (!dueOnly || DP.agentStats(a).due > 0))
+      .sort((a, b) => b.sold - a.sold);
+    document.getElementById('rows').innerHTML = rows.map((a) => {
+      const s = DP.agentStats(a);
+      return `<tr class="hover:bg-ground/60 cursor-pointer ${a.active ? '' : 'opacity-60'}" data-code="${a.code}">
+        <td class="py-3 pl-5"><div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-full bg-brand-50 text-brand-700 grid place-items-center text-xs font-bold">${a.name.split(' ').map((w) => w[0]).join('')}</span>
+          <div><p class="font-semibold flex items-center gap-1.5">${a.name} ${a.flag ? `<span class="text-rose-600" title="${a.flag}">${icon('flag', 'w-3.5 h-3.5', 2.2)}</span>` : ''}</p><p class="text-xs text-ink-4 tnum">${a.phone}</p></div></div></td>
+        <td><span class="font-mono text-[13px] font-semibold bg-ground px-2 py-1 rounded-lg">${a.code}</span></td>
+        <td class="text-ink-2">${a.area}</td>
+        <td class="text-right tnum font-semibold">${a.sold}</td>
+        <td class="text-right tnum">${DP.inr(s.revenue)}</td>
+        <td class="text-right tnum text-ink-3">${a.rate}%</td>
+        <td class="text-right tnum">${DP.inr(s.earned)}</td>
+        <td class="text-right tnum text-ink-3">${DP.inr(a.paid)}</td>
+        <td class="text-right tnum font-bold ${s.due ? 'text-ink' : 'text-ink-4'}">${DP.inr(s.due)}</td>
+        <td class="pr-5 text-right text-ink-4">${icon('chevronRight', 'w-4 h-4 inline')}</td></tr>`;
+    }).join('') || `<tr><td colspan="10" class="py-12 text-center text-ink-3">No field partners match these filters.</td></tr>`;
+    document.getElementById('foot').textContent = `${rows.length} of ${DP.agents.length} field partners · revenue assumes the average membership of ${DP.inr(DP.avgTicket)}`;
+    document.querySelectorAll('[data-code]').forEach((tr) => tr.addEventListener('click', () => detail(tr.dataset.code)));
+  }
+
+  function detail(code) {
+    const a = DP.agents.find((x) => x.code === code); const s = DP.agentStats(a);
+    const link = 'https://dinepass.in/join?ref=' + a.code;
+    const recent = DP.customerNames.slice(0, 6).map((n, i) => ({ n, plan: ['Gold', 'Silver', 'Gold', 'Family', 'Gold', 'Silver'][i], amt: [999, 499, 999, 1499, 999, 499][i], when: ['Today 6:12 pm', 'Today 1:40 pm', 'Yesterday', 'Yesterday', '12 Dec', '11 Dec'][i] }));
+    const d = DP.drawer(`
+      <div class="sticky top-0 bg-white z-10 px-6 h-16 flex items-center justify-between border-b border-line">
+        <p class="font-bold">Field partner</p>
+        <button data-x class="press w-9 h-9 rounded-xl hover:bg-ground grid place-items-center" aria-label="Close">${icon('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="p-6 space-y-6">
+        <div class="flex items-center gap-4">
+          <span class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-700 grid place-items-center text-lg font-bold">${a.name.split(' ').map((w) => w[0]).join('')}</span>
+          <div class="flex-1"><h2 class="text-xl font-bold">${a.name}</h2><p class="text-sm text-ink-3">${a.area} · joined ${a.joined} · <span class="tnum">${a.phone}</span></p></div>
+          ${DP.pill(a.active ? 'active' : 'inactive')}
+        </div>
+        ${a.flag ? `<div class="flex gap-3 p-4 rounded-2xl bg-rose-50 text-rose-700 text-sm"><span>${icon('flag', 'w-5 h-5')}</span><div><p class="font-bold">Flagged by fraud checks</p><p class="mt-0.5">${a.flag}. Commission for these sign-ups is held until reviewed.</p></div></div>` : ''}
+
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="rounded-2xl bg-ground p-3"><p class="text-xl font-extrabold tnum">${a.sold}</p><p class="text-[11px] font-semibold text-ink-3">sold</p></div>
+          <div class="rounded-2xl bg-ground p-3"><p class="text-xl font-extrabold tnum">${DP.compact(s.earned)}</p><p class="text-[11px] font-semibold text-ink-3">earned at ${a.rate}%</p></div>
+          <div class="rounded-2xl bg-brand-50 p-3"><p class="text-xl font-extrabold tnum text-brand-700" id="due">${DP.inr(s.due)}</p><p class="text-[11px] font-semibold text-brand-700">due now</p></div>
+        </div>
+
+        <div class="rounded-2xl border border-line p-4 flex gap-4 items-center">
+          <div class="w-28 h-28 shrink-0 rounded-xl border border-line p-1">${DP.qrSvg(link)}</div>
+          <div class="min-w-0">
+            <p class="text-sm font-bold">Sign-up QR and link</p>
+            <p class="text-xs text-ink-3 mt-1">Customers scan this on the partner's phone or card. The code is applied automatically and the sale is credited after payment.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button data-copy class="press inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-ground text-xs font-semibold">${icon('copy', 'w-3.5 h-3.5')} Copy link</button>
+              <a href="../app/login.html?ref=${a.code}" class="press inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-ground text-xs font-semibold">${icon('eye', 'w-3.5 h-3.5')} Preview sign-up</a>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold">Recent sales</h3>
+          <ul class="mt-2 divide-y divide-line text-sm">
+            ${recent.map((r) => `<li class="py-2.5 flex items-center justify-between gap-3"><span><span class="font-semibold">${r.n}</span> <span class="text-ink-3">· ${r.plan}</span></span><span class="text-right"><span class="block tnum font-semibold">${DP.inr(r.amt)}</span><span class="block text-[11px] text-ink-4">${r.when} · UPI</span></span></li>`).join('')}
+          </ul>
+        </div>
+      </div>
+      <div class="mt-auto sticky bottom-0 bg-white border-t border-line p-4 flex gap-2">
+        <button data-toggle class="press h-11 px-4 rounded-xl border border-line text-sm font-semibold">${a.active ? 'Deactivate' : 'Reactivate'}</button>
+        <button data-pay class="press flex-1 h-11 rounded-xl bg-ink text-white text-sm font-semibold disabled:opacity-40" ${s.due ? '' : 'disabled'}>${s.due ? 'Pay commission ' + DP.inr(s.due) : 'Nothing due'}</button>
+      </div>`);
+    d.el.querySelector('[data-copy]').addEventListener('click', () => DP.copy(link, 'Sign-up link copied'));
+    d.el.querySelector('[data-pay]').addEventListener('click', () => DP.confirm({
+      title: 'Pay ' + DP.inr(s.due) + ' to ' + a.name + '?', body: `Sends a bank transfer to the account on file and adds it to the payout report. ${a.flag ? 'Flagged sign-ups stay held.' : ''}`, cta: 'Pay now',
+      onOk: () => { a.paid += s.due; d.close(); summary(); render(); DP.toast('Commission paid to ' + a.name); },
+    }));
+    d.el.querySelector('[data-toggle]').addEventListener('click', () => { a.active = !a.active; d.close(); summary(); render(); DP.toast(a.name + (a.active ? ' reactivated' : ' deactivated; their code stops working')); });
+  }
+
+  document.getElementById('add').addEventListener('click', () => {
+    const m = DP.modal(`
+      <form class="p-6" novalidate>
+        <h2 class="text-lg font-bold">Add field partner</h2>
+        <p class="text-sm text-ink-3 mt-1">They get a referral code and QR. Commission is paid only on online sales.</p>
+        <div class="mt-5 space-y-3">
+          <div><label for="f-name" class="block text-[13px] font-semibold text-ink-2 mb-1.5">Full name</label><input id="f-name" required class="w-full h-11 px-3.5 rounded-xl border border-line focus:border-brand-500 focus:shadow-focus outline-none text-sm"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label for="f-phone" class="block text-[13px] font-semibold text-ink-2 mb-1.5">Mobile</label><input id="f-phone" inputmode="numeric" maxlength="10" class="w-full h-11 px-3.5 rounded-xl border border-line focus:border-brand-500 focus:shadow-focus outline-none text-sm tnum"></div>
+            <div><label for="f-rate" class="block text-[13px] font-semibold text-ink-2 mb-1.5">Commission %</label><input id="f-rate" type="number" value="15" min="0" max="40" class="w-full h-11 px-3.5 rounded-xl border border-line focus:border-brand-500 focus:shadow-focus outline-none text-sm tnum"></div>
+          </div>
+          <div><label for="f-area" class="block text-[13px] font-semibold text-ink-2 mb-1.5">Area</label><input id="f-area" list="areas" class="w-full h-11 px-3.5 rounded-xl border border-line focus:border-brand-500 focus:shadow-focus outline-none text-sm"><datalist id="areas">${areas.map((a) => `<option value="${a}">`).join('')}</datalist></div>
+        </div>
+        <p id="f-err" class="hidden mt-3 text-[13px] font-medium text-rose-600">Add a name and a 10-digit mobile number.</p>
+        <div class="mt-6 flex justify-end gap-2"><button type="button" data-x class="press h-10 px-4 rounded-xl border border-line text-sm font-semibold">Cancel</button><button class="press h-10 px-4 rounded-xl bg-brand-600 text-white text-sm font-semibold">Create code</button></div>
+      </form>`);
+    m.el.querySelector('#f-name').focus();
+    m.el.querySelector('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = m.el.querySelector('#f-name').value.trim(), phone = m.el.querySelector('#f-phone').value.replace(/\D/g, '');
+      if (!name || phone.length !== 10) { m.el.querySelector('#f-err').classList.remove('hidden'); return; }
+      const code = 'AGT-' + name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() + String(22 + DP.agents.length).padStart(2, '0');
+      DP.agents.push({ code, name, area: m.el.querySelector('#f-area').value || 'Kolkata', phone: phone.slice(0, 5) + ' ' + phone.slice(5), joined: 'Dec 2026', sold: 0, rate: Number(m.el.querySelector('#f-rate').value) || 15, paid: 0, active: true });
+      m.close(); summary(); render(); detail(code);
+      DP.toast(name + ' added with code ' + code);
+    });
+  });
+
+  ['q', 'area', 'dueonly'].forEach((id) => document.getElementById(id).addEventListener('input', render));
+  document.getElementById('csv').addEventListener('click', () => DP.exportReport('partners'));
+  summary(); render();
+  const flagged = new URLSearchParams(location.search).get('code'); if (flagged) detail(flagged);
+</script>
+</body>
+</html>

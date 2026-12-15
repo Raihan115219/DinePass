@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Restaurants · DinePass Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../assets/tw.js"></script>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/app.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../assets/icons.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/admin.js"></script>
+</head>
+<body class="bg-ground text-ink font-sans">
+<div class="lg:pl-[248px] min-h-screen">
+  <header id="topbar"></header>
+  <main class="px-4 sm:px-8 py-8 max-w-[1400px]">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div id="pagehead"></div>
+      <button id="onboard" class="press inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold"><span data-icon="plus" data-cls="w-4 h-4"></span> Onboard restaurant</button>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-center gap-2" id="seg" role="tablist"></div>
+
+    <section id="grid" class="mt-4 grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4"></section>
+  </main>
+</div>
+
+<script>
+  DP.admin({ page: 'restaurants.html', title: 'Restaurants', subtitle: 'Partners, their KYC and bank details, offers, and the QR that sits on each counter.' });
+  let filter = 'all';
+
+  function seg() {
+    const counts = { all: DP.restaurants.length, live: 0, onboarding: 0, paused: 0 };
+    DP.restaurants.forEach((r) => counts[r.status]++);
+    document.getElementById('seg').innerHTML = [['all', 'All'], ['live', 'Live'], ['onboarding', 'Onboarding'], ['paused', 'Paused']].map(([k, l]) =>
+      `<button data-s="${k}" aria-selected="${filter === k}" class="press h-9 px-4 rounded-full text-[13px] font-semibold ${filter === k ? 'bg-ink text-white' : 'bg-white border border-line text-ink-2'}">${l} <span class="tnum opacity-60">${counts[k]}</span></button>`).join('');
+    document.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.s; seg(); render(); }));
+  }
+
+  function render() {
+    const rows = DP.restaurants.filter((r) => filter === 'all' || r.status === filter);
+    document.getElementById('grid').innerHTML = rows.map((r, i) => {
+      const offers = DP.offers.filter((o) => o.restaurantId === r.id);
+      return `<article class="lift-hover rounded-2xl bg-white border border-line p-5 flex flex-col" style="animation: rise .55s var(--ease-out) ${i * 50}ms both">
+        <div class="flex items-start gap-3">
+          <span class="w-12 h-12 rounded-2xl grid place-items-center text-white font-bold" style="background:${r.tone}">${r.initials}</span>
+          <div class="flex-1 min-w-0">
+            <h2 class="font-bold truncate">${r.name}</h2>
+            <p class="text-xs text-ink-3 truncate">${r.cuisine} · ${r.area}</p>
+            <p class="mt-1 font-mono text-[11px] text-ink-4">${r.id}</p>
+          </div>
+          ${DP.pill(r.status)}
+        </div>
+        <dl class="mt-4 grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-xl bg-ground py-2.5"><dt class="text-[11px] font-semibold text-ink-3">Redeemed</dt><dd class="font-bold tnum">${r.redemptions}</dd></div>
+          <div class="rounded-xl bg-ground py-2.5"><dt class="text-[11px] font-semibold text-ink-3">Offers</dt><dd class="font-bold tnum">${offers.filter((o) => o.active).length}/${offers.length}</dd></div>
+          <div class="rounded-xl bg-ground py-2.5"><dt class="text-[11px] font-semibold text-ink-3">Payout due</dt><dd class="font-bold tnum">${DP.compact(r.payout)}</dd></div>
+        </dl>
+        <div class="mt-4 flex items-center justify-between text-xs">
+          <span class="flex items-center gap-1.5 text-ink-3">${icon('bank', 'w-4 h-4')} ${r.bank}</span>
+          <span>KYC ${DP.pill(r.kyc)}</span>
+        </div>
+        <div class="mt-5 pt-4 border-t border-line grid grid-cols-2 gap-2">
+          <button data-qr="${r.id}" class="press inline-flex items-center justify-center gap-2 h-10 rounded-xl bg-ink text-white text-[13px] font-semibold disabled:opacity-40" ${r.kyc === 'verified' ? '' : 'disabled title="Verify KYC to issue a QR"'}>${icon('qr', 'w-4 h-4')} QR code</button>
+          <a href="coupons.html?r=${r.id}" class="press inline-flex items-center justify-center gap-2 h-10 rounded-xl border border-line text-[13px] font-semibold">${icon('ticket', 'w-4 h-4')} Offers</a>
+        </div>
+      </article>`;
+    }).join('');
+    document.querySelectorAll('[data-qr]').forEach((b) => b.addEventListener('click', () => qr(b.dataset.qr)));
+  }
+
+  function qr(id) {
+    const r = DP.restaurant(id);
+    const url = 'https://dinepass.in/r/' + r.id;
+    const m = DP.modal(`
+      <div class="p-6">
+        <div class="flex items-start justify-between">
+          <div><h2 class="text-lg font-bold">${r.name}</h2><p class="text-sm text-ink-3">Counter QR · <span class="font-mono">${r.id}</span></p></div>
+          <button data-x class="press w-9 h-9 rounded-xl hover:bg-ground grid place-items-center" aria-label="Close">${icon('x', 'w-4 h-4')}</button>
+        </div>
+        <div class="mt-5 rounded-[24px] bg-brand-900 p-6 text-center text-white">
+          <p class="text-sm font-bold">Scan to pay with DinePass</p>
+          <div class="mt-4 mx-auto w-52 h-52 rounded-2xl bg-white p-2.5">${DP.qrSvg(url)}</div>
+          <p class="mt-4 font-bold">${r.name}</p>
+          <p class="font-mono text-xs text-brand-200">${r.id}</p>
+        </div>
+        <p class="mt-4 text-xs text-ink-3 leading-relaxed">This QR opens <span class="font-mono text-ink-2">${url}</span>. Coupons for ${r.name} only work after this code is scanned, and every payment is tagged to this restaurant.</p>
+        <div class="mt-5 grid grid-cols-2 gap-2">
+          <button data-copy class="press h-11 rounded-xl border border-line text-sm font-semibold inline-flex items-center justify-center gap-2">${icon('copy', 'w-4 h-4')} Copy link</button>
+          <button data-dl class="press h-11 rounded-xl bg-brand-600 text-white text-sm font-semibold inline-flex items-center justify-center gap-2">${icon('download', 'w-4 h-4')} Download PNG</button>
+        </div>
+        <button data-regen class="mt-2 w-full h-10 rounded-xl text-[13px] font-semibold text-rose-700 hover:bg-rose-50">Replace QR (old one stops working)</button>
+      </div>`);
+    m.el.querySelector('[data-copy]').addEventListener('click', () => DP.copy(url, 'QR link copied'));
+    m.el.querySelector('[data-dl]').addEventListener('click', () => DP.qrPng({ text: url, title: r.name, code: r.id, filename: `DinePass-QR-${r.id}.png` }));
+    m.el.querySelector('[data-regen]').addEventListener('click', () => { m.close(); DP.confirm({ title: 'Replace this QR?', body: 'The printed QR at ' + r.name + ' will stop working at once. Use this if a QR was copied or misused.', cta: 'Replace QR', tone: 'danger', onOk: () => DP.toast('New QR issued. Print and replace the counter card.') }); });
+  }
+
+  /* Onboarding: three short steps in one drawer */
+  document.getElementById('onboard').addEventListener('click', () => {
+    let step = 1;
+    const field = (id, label, ph = '', extra = '') => `<div><label for="${id}" class="block text-[13px] font-semibold text-ink-2 mb-1.5">${label}</label><input id="${id}" placeholder="${ph}" ${extra} class="w-full h-11 px-3.5 rounded-xl border border-line focus:border-brand-500 focus:shadow-focus outline-none text-sm"></div>`;
+    const d = DP.drawer(`
+      <div class="px-6 h-16 flex items-center justify-between border-b border-line">
+        <p class="font-bold">Onboard restaurant</p>
+        <button data-x class="press w-9 h-9 rounded-xl hover:bg-ground grid place-items-center" aria-label="Close">${icon('x', 'w-4 h-4')}</button>
+      </div>
+      <ol class="px-6 pt-5 grid grid-cols-3 gap-2 text-[11px] font-bold uppercase tracking-[.08em]" id="steps">
+        <li data-st="1"><span class="block h-1 rounded-full mb-2"></span>Details</li>
+        <li data-st="2"><span class="block h-1 rounded-full mb-2"></span>Bank &amp; KYC</li>
+        <li data-st="3"><span class="block h-1 rounded-full mb-2"></span>First offer</li>
+      </ol>
+      <form class="flex-1 flex flex-col" novalidate>
+        <div class="p-6 space-y-4" data-p="1">
+          ${field('o-name', 'Restaurant name', 'e.g. Tandoor Tales')}
+          <div class="grid grid-cols-2 gap-3">${field('o-area', 'Area', 'Ballygunge')}${field('o-cuisine', 'Cuisine', 'Punjabi')}</div>
+          <div class="grid grid-cols-2 gap-3">${field('o-owner', 'Owner / manager', '')}${field('o-phone', 'Contact mobile', '', 'inputmode="numeric" maxlength="10"')}</div>
+        </div>
+        <div class="p-6 space-y-4" data-p="2" hidden>
+          <div class="grid grid-cols-2 gap-3">${field('o-pan', 'PAN', 'ABCDE1234F', 'style="text-transform:uppercase"')}${field('o-gst', 'GSTIN (optional)', '19ABCDE1234F1Z5')}</div>
+          ${field('o-acc', 'Settlement account number', '', 'inputmode="numeric"')}
+          <div class="grid grid-cols-2 gap-3">${field('o-ifsc', 'IFSC', 'HDFC0001234')}${field('o-holder', 'Account holder', '')}</div>
+          <label class="flex flex-col items-center justify-center gap-1 h-28 rounded-2xl border-2 border-dashed border-line text-center cursor-pointer hover:border-brand-300">
+            <span class="text-ink-3">${icon('download', 'w-5 h-5 rotate-180')}</span>
+            <span class="text-[13px] font-semibold">Upload cancelled cheque or FSSAI licence</span>
+            <span class="text-[11px] text-ink-4" id="o-file-name">PDF or photo, up to 5 MB</span>
+            <input type="file" id="o-file" class="sr-only" accept="image/*,.pdf">
+          </label>
+        </div>
+        <div class="p-6 space-y-4" data-p="3" hidden>
+          ${field('o-offer', 'Offer title', '40% off on mains')}
+          <div class="grid grid-cols-3 gap-3">
+            <div><label for="o-type" class="block text-[13px] font-semibold text-ink-2 mb-1.5">Type</label><select id="o-type" class="w-full h-11 px-3 rounded-xl border border-line text-sm bg-white"><option value="percent">% off</option><option value="flat">Flat ₹ off</option><option value="bogo">1 + 1</option></select></div>
+            ${field('o-val', 'Value', '40', 'type="number"')}${field('o-cap', 'Max discount ₹', '200', 'type="number"')}
+          </div>
+          <div class="grid grid-cols-2 gap-3">${field('o-daily', 'Daily redemption cap', '40', 'type="number"')}${field('o-commission', 'Platform fee %', '8', 'type="number"')}</div>
+          <p class="text-xs text-ink-3">You can add more offers from Coupon rules after go-live.</p>
+        </div>
+        <p id="o-err" class="hidden px-6 text-[13px] font-medium text-rose-600"></p>
+        <div class="mt-auto sticky bottom-0 bg-white border-t border-line p-4 flex gap-2">
+          <button type="button" id="o-back" class="press h-11 px-4 rounded-xl border border-line text-sm font-semibold">Back</button>
+          <button id="o-next" class="press flex-1 h-11 rounded-xl bg-brand-600 text-white text-sm font-semibold">Continue</button>
+        </div>
+      </form>`);
+    const el = d.el;
+    const paint = () => {
+      el.querySelectorAll('[data-p]').forEach((p) => (p.hidden = +p.dataset.p !== step));
+      el.querySelectorAll('[data-st]').forEach((li) => { const n = +li.dataset.st; li.className = n <= step ? 'text-brand-700' : 'text-ink-4'; li.firstElementChild.className = 'block h-1 rounded-full mb-2 transition-colors duration-500 ' + (n <= step ? 'bg-brand-600' : 'bg-line'); });
+      el.querySelector('#o-back').style.visibility = step === 1 ? 'hidden' : 'visible';
+      el.querySelector('#o-next').textContent = step === 3 ? 'Submit for KYC review' : 'Continue';
+      el.querySelector('#o-err').classList.add('hidden');
+    };
+    paint();
+    el.querySelector('#o-file').addEventListener('change', (e) => { el.querySelector('#o-file-name').textContent = e.target.files[0] ? e.target.files[0].name : 'PDF or photo, up to 5 MB'; });
+    el.querySelector('#o-back').addEventListener('click', () => { step--; paint(); });
+    el.querySelector('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = (id) => el.querySelector('#' + id).value.trim();
+      const err = (t) => { const p = el.querySelector('#o-err'); p.textContent = t; p.classList.remove('hidden'); };
+      if (step === 1 && (!v('o-name') || !v('o-area'))) return err('Add the restaurant name and area.');
+      if (step === 2 && (!v('o-acc') || !v('o-ifsc'))) return err('Add the settlement account number and IFSC.');
+      if (step < 3) { step++; paint(); return; }
+      const name = v('o-name');
+      const id = name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase().padEnd(3, 'X') + '-KOL-' + (41 + DP.restaurants.length);
+      DP.restaurants.unshift({ id, name, area: v('o-area'), cuisine: v('o-cuisine') || 'Restaurant', initials: name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase(), tone: '#23399E', kyc: 'review', bank: 'A/c ••' + v('o-acc').slice(-4), status: 'onboarding', redemptions: 0, payout: 0, hold: false });
+      if (v('o-offer')) DP.offers.push({ id: 'OF-' + (800 + DP.offers.length), restaurantId: id, title: v('o-offer'), type: v('o-type'), value: Number(v('o-val')) || 0, cap: Number(v('o-cap')) || 0, minBill: 0, perMember: 1, dailyCap: Number(v('o-daily')) || 40, validity: '31 Mar 2027', active: false });
+      d.close(); filter = 'all'; seg(); render();
+      DP.toast(name + ' sent for KYC review. QR unlocks once verified.');
+    });
+  });
+
+  seg(); render();
+</script>
+</body>
+</html>

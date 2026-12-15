@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coupon rules · DinePass Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../assets/tw.js"></script>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/icons.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/admin.js"></script>
+<style>
+  .switch { position: relative; width: 40px; height: 24px; border-radius: 999px; background: #D5DBE5; transition: background .25s; flex-shrink: 0; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(15,27,45,.25); transition: transform .3s var(--ease-spring); }
+  .switch[aria-checked="true"] { background: #0E8A5D; }
+  .switch[aria-checked="true"]::after { transform: translateX(16px); }
+  .switch:disabled { opacity: .55; cursor: not-allowed; }
+</style>
+</head>
+<body class="bg-ground text-ink font-sans">
+<div class="lg:pl-[248px] min-h-screen">
+  <header id="topbar"></header>
+  <main class="px-4 sm:px-8 py-8 max-w-[1400px]">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div id="pagehead"></div>
+      <button id="new" class="press inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold"><span data-icon="plus" data-cls="w-4 h-4"></span> New offer</button>
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 2xl:grid-cols-[1fr_340px] gap-4 items-start">
+      <section class="rounded-2xl bg-white border border-line rise min-w-0" style="--i:1">
+        <div class="p-4 flex flex-wrap items-center gap-3 border-b border-line">
+          <label for="rf" class="text-[13px] font-semibold text-ink-3">Restaurant</label>
+          <select id="rf" class="h-10 px-3 rounded-xl border border-line text-[13px] font-semibold text-ink-2 bg-white max-w-full"></select>
+          <span class="ml-auto text-xs text-ink-3" id="cnt"></span>
+        </div>
+        <div class="scroll-x">
+          <table class="w-full min-w-[860px] text-sm">
+            <thead><tr class="text-left text-[11px] font-bold uppercase tracking-[.1em] text-ink-4 border-b border-line">
+              <th class="py-3 pl-5">Offer</th><th>Restaurant</th><th>Discount</th><th class="text-right">Min bill</th><th class="text-right">Per member</th><th class="text-right">Daily cap</th><th>Expires</th><th class="text-center">Live</th><th class="pr-5"></th></tr></thead>
+            <tbody id="rows" class="divide-y divide-line"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="rounded-2xl bg-white border border-line p-5 rise" style="--i:2">
+        <h2 class="font-bold">Rules for every coupon</h2>
+        <p class="text-xs text-ink-3 mt-0.5">Apply across all restaurants and plans.</p>
+        <ul class="mt-4 space-y-4" id="global"></ul>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script>
+  DP.admin({ page: 'coupons.html', title: 'Coupon rules', subtitle: 'What each coupon is worth, where it works, how often, and until when.' });
+  const pre = new URLSearchParams(location.search).get('r') || '';
+  const rf = document.getElementById('rf');
+  rf.innerHTML = '<option value="">All restaurants</option>' + DP.restaurants.map((r) => `<option value="${r.id}" ${r.id === pre ? 'selected' : ''}>${r.name}</option>`).join('');
+
+  const discount = (o) => o.type === 'percent' ? `<b>${o.value}%</b> <span class="text-ink-3">up to ${DP.inr(o.cap)}</span>` : o.type === 'flat' ? `<b>${DP.inr(o.value)}</b> <span class="text-ink-3">flat</span>` : `<b>1 + 1</b> <span class="text-ink-3">max ${DP.inr(o.cap)}</span>`;
+
+  function render() {
+    const rows = DP.offers.filter((o) => !rf.value || o.restaurantId === rf.value);
+    document.getElementById('cnt').textContent = rows.length + ' offers · ' + rows.filter((o) => o.active).length + ' live';
+    document.getElementById('rows').innerHTML = rows.map((o) => {
+      const r = DP.restaurant(o.restaurantId);
+      return `<tr class="hover:bg-ground/50">
+        <td class="py-3.5 pl-5"><p class="font-semibold">${DP.esc(o.title)}</p><p class="font-mono text-[11px] text-ink-4">${o.id}</p></td>
+        <td><span class="inline-flex items-center gap-2"><span class="w-6 h-6 rounded-md grid place-items-center text-white text-[9px] font-bold" style="background:${r.tone}">${r.initials}</span><span class="whitespace-nowrap">${r.name}</span></span></td>
+        <td class="tnum whitespace-nowrap">${discount(o)}</td>
+        <td class="text-right tnum">${o.minBill ? DP.inr(o.minBill) : '—'}</td>
+        <td class="text-right tnum">${o.perMember}×</td>
+        <td class="text-right tnum">${o.dailyCap}</td>
+        <td class="whitespace-nowrap text-ink-2">${o.validity}</td>
+        <td class="text-center"><button class="switch align-middle" role="switch" aria-checked="${o.active}" aria-label="Offer live" data-tog="${o.id}" ${r.kyc !== 'verified' ? 'disabled title="Restaurant KYC not verified"' : ''}></button></td>
+        <td class="pr-5 text-right"><button data-edit="${o.id}" class="press w-9 h-9 rounded-xl hover:bg-ground inline-grid place-items-center text-ink-3" aria-label="Edit ${DP.esc(o.title)}">${icon('edit', 'w-4 h-4')}</button></td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="9" class="py-12 text-center text-ink-3">No offers for this restaurant yet.</td></tr>`;
+    document.querySelectorAll('[data-tog]').forEach((b) => b.addEventListener('click', () => {
+      const o = DP.offer(b.dataset.tog); o.active = !o.active; b.setAttribute('aria-checked', o.active);
+      document.getElementById('cnt').textContent = rows.length + ' offers · ' + rows.filter((x) => x.active).length + ' live';
+      DP.toast(o.active ? 'Offer is live in member wallets' : 'Offer paused. Unused coupons are kept.');
+    }));
+    document.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => edit(DP.offer(b.dataset.edit))));
+  }
+  rf.addEventListener('change', render);
+
+  function edit(o) {
+    const isNew = !o;
+    o = o || { id: 'OF-' + (800 + DP.offers.length), restaurantId: rf.value || DP.restaurants[0].id, title: '', type: 'percent', value: 30, cap: 200, minBill: 0, perMember: 1, dailyCap: 40, validity: '31 Mar 2027', active: true };
+    const inp = (id, label, val, type = 'number') => `<div><label for="${id}" class="block text-[13px] font-semibold text-ink-2 mb-1.5">${label}</label><input id="${id}" type="${type}" value="${DP.esc(val)}" class="w-full h-11 px-3.5 rounded-xl border border-line focus:border-brand-500 focus:shadow-focus outline-none text-sm tnum"></div>`;
+    const d = DP.drawer(`
+      <div class="px-6 h-16 flex items-center justify-between border-b border-line">
+        <p class="font-bold">${isNew ? 'New offer' : 'Edit offer'} <span class="font-mono text-xs text-ink-4 ml-1">${o.id}</span></p>
+        <button data-x class="press w-9 h-9 rounded-xl hover:bg-ground grid place-items-center" aria-label="Close">${icon('x', 'w-4 h-4')}</button>
+      </div>
+      <form class="flex-1 flex flex-col" novalidate>
+        <div class="p-6 space-y-4">
+          <div><label for="e-r" class="block text-[13px] font-semibold text-ink-2 mb-1.5">Restaurant</label><select id="e-r" class="w-full h-11 px-3 rounded-xl border border-line text-sm bg-white">${DP.restaurants.map((r) => `<option value="${r.id}" ${r.id === o.restaurantId ? 'selected' : ''}>${r.name}</option>`).join('')}</select></div>
+          ${inp('e-title', 'Title members see', o.title, 'text')}
+          <fieldset><legend class="block text-[13px] font-semibold text-ink-2 mb-1.5">Discount type</legend>
+            <div class="grid grid-cols-3 gap-2" id="e-type">${[['percent', '% off'], ['flat', 'Flat ₹'], ['bogo', '1 + 1']].map(([k, l]) => `<label class="cursor-pointer"><input type="radio" name="t" value="${k}" class="peer sr-only" ${o.type === k ? 'checked' : ''}><span class="block text-center h-11 leading-[44px] rounded-xl border border-line text-sm font-semibold peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-700 peer-focus-visible:shadow-focus">${l}</span></label>`).join('')}</div>
+          </fieldset>
+          <div class="grid grid-cols-3 gap-3">${inp('e-val', 'Value', o.value)}${inp('e-cap', 'Max ₹', o.cap)}${inp('e-min', 'Min bill ₹', o.minBill)}</div>
+          <div class="grid grid-cols-3 gap-3">${inp('e-per', 'Per member', o.perMember)}${inp('e-daily', 'Daily cap', o.dailyCap)}${inp('e-exp', 'Expires', o.validity, 'text')}</div>
+          <div class="rounded-2xl bg-ground p-4 text-sm">
+            <p class="text-xs font-bold uppercase tracking-[.1em] text-ink-4">Preview on a ₹1,240 bill</p>
+            <p class="mt-1.5"><span id="e-prev" class="font-bold text-mint-700 tnum"></span> <span class="text-ink-3">discount, member pays</span> <span id="e-pay" class="font-bold tnum"></span></p>
+          </div>
+        </div>
+        <div class="mt-auto sticky bottom-0 bg-white border-t border-line p-4 flex gap-2">
+          <button type="button" data-x class="press h-11 px-4 rounded-xl border border-line text-sm font-semibold">Cancel</button>
+          <button class="press flex-1 h-11 rounded-xl bg-brand-600 text-white text-sm font-semibold">${isNew ? 'Create offer' : 'Save changes'}</button>
+        </div>
+      </form>`);
+    const el = d.el;
+    const read = () => ({ ...o, restaurantId: el.querySelector('#e-r').value, title: el.querySelector('#e-title').value.trim(), type: el.querySelector('input[name=t]:checked').value, value: +el.querySelector('#e-val').value || 0, cap: +el.querySelector('#e-cap').value || 0, minBill: +el.querySelector('#e-min').value || 0, perMember: +el.querySelector('#e-per').value || 1, dailyCap: +el.querySelector('#e-daily').value || 0, validity: el.querySelector('#e-exp').value.trim() });
+    const prev = () => { const x = read(); const dsc = DP.discountFor(x, 1240); el.querySelector('#e-prev').textContent = DP.inr(dsc); el.querySelector('#e-pay').textContent = DP.inr(1240 - dsc); };
+    el.querySelectorAll('input,select').forEach((i) => i.addEventListener('input', prev)); prev();
+    el.querySelector('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const x = read();
+      if (!x.title) { el.querySelector('#e-title').focus(); return DP.toast('Add a title members will see', 'warn'); }
+      if (isNew) DP.offers.unshift(x); else Object.assign(o, x);
+      d.close(); render(); DP.toast(isNew ? 'Offer created' : 'Changes saved');
+    });
+  }
+  document.getElementById('new').addEventListener('click', () => edit(null));
+
+  const rules = [
+    ['One use per coupon', 'A coupon code is burned the moment payment succeeds.', true, true],
+    ['Scan before redeem', 'Coupons unlock only after the restaurant QR is scanned.', true, true],
+    ['One coupon per bill', 'Members cannot stack two coupons on the same payment.', true, false],
+    ['Expire with membership', 'Unused coupons expire on the membership end date.', true, false],
+    ['Weekend use', 'Allow coupons on Saturday and Sunday.', true, false],
+    ['Refund window 7 days', 'Allow membership refunds if no coupon was used.', true, false],
+  ];
+  document.getElementById('global').innerHTML = rules.map(([t, s, on, locked], i) => `
+    <li class="flex items-start gap-3">
+      <div class="flex-1"><p class="text-[13px] font-semibold flex items-center gap-1.5">${t} ${locked ? `<span class="text-ink-4" title="Core safeguard, always on">${icon('lock', 'w-3.5 h-3.5')}</span>` : ''}</p><p class="text-xs text-ink-3 mt-0.5">${s}</p></div>
+      <button class="switch mt-0.5" role="switch" aria-checked="${on}" aria-label="${t}" data-g="${i}" ${locked ? 'disabled' : ''}></button>
+    </li>`).join('');
+  document.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => { const v = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', v); DP.toast(rules[b.dataset.g][0] + (v ? ' on' : ' off')); }));
+
+  render();
+</script>
+</body>
+</html>

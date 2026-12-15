@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redemptions · DinePass Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../assets/tw.js"></script>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/icons.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/admin.js"></script>
+</head>
+<body class="bg-ground text-ink font-sans">
+<div class="lg:pl-[248px] min-h-screen">
+  <header id="topbar"></header>
+  <main class="px-4 sm:px-8 py-8 max-w-[1400px]">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div id="pagehead"></div>
+      <div class="grid grid-cols-2 p-1 rounded-xl bg-white border border-line text-[13px] font-semibold" role="tablist">
+        <button data-view="log" class="h-9 px-4 rounded-lg">Redemption log</button>
+        <button data-view="customers" class="h-9 px-4 rounded-lg">Customers</button>
+      </div>
+    </div>
+
+    <section class="mt-6 rounded-2xl bg-white border border-line rise" style="--i:1">
+      <div class="p-4 flex flex-wrap items-center gap-3 border-b border-line">
+        <div class="flex items-center gap-2 h-11 flex-1 min-w-[240px] max-w-md px-3.5 rounded-xl border border-line focus-within:border-brand-400 focus-within:shadow-focus">
+          <span class="text-ink-4" data-icon="search" data-cls="w-4 h-4"></span>
+          <label for="q" class="sr-only">Search</label>
+          <input id="q" placeholder="Mobile number, name, coupon or RD- ID" class="flex-1 min-w-0 bg-transparent outline-none text-sm">
+          <button id="clear" class="hidden text-ink-4 hover:text-ink" aria-label="Clear search"><span data-icon="x" data-cls="w-4 h-4"></span></button>
+        </div>
+        <label for="fr" class="sr-only">Restaurant</label>
+        <select id="fr" class="h-11 px-3 rounded-xl border border-line text-[13px] font-semibold text-ink-2 bg-white"></select>
+        <label for="fs" class="sr-only">Status</label>
+        <select id="fs" class="h-11 px-3 rounded-xl border border-line text-[13px] font-semibold text-ink-2 bg-white">
+          <option value="">Any status</option><option value="settled">Settled</option><option value="pending">Pending</option><option value="disputed">Disputed</option><option value="refunded">Refunded</option>
+        </select>
+        <button id="csv" class="ml-auto press inline-flex items-center gap-2 h-11 px-3.5 rounded-xl border border-line text-[13px] font-semibold"><span data-icon="download" data-cls="w-4 h-4"></span> CSV</button>
+      </div>
+      <div id="totals" class="px-5 py-3 flex flex-wrap gap-x-8 gap-y-1 text-[13px] border-b border-line"></div>
+      <div class="scroll-x"><table class="w-full min-w-[960px] text-sm"><thead id="th"></thead><tbody id="rows" class="divide-y divide-line"></tbody></table></div>
+    </section>
+  </main>
+</div>
+
+<script>
+  DP.admin({ page: 'redemptions.html', title: 'Redemptions & customers', subtitle: 'Every coupon use, tied to a restaurant QR, a mobile number and a payment.' });
+  const q = document.getElementById('q'), fr = document.getElementById('fr'), fs = document.getElementById('fs');
+  fr.innerHTML = '<option value="">All restaurants</option>' + DP.restaurants.filter((r) => r.redemptions).map((r) => `<option value="${r.id}">${r.name}</option>`).join('');
+  q.value = new URLSearchParams(location.search).get('q') || '';
+  let view = 'log';
+
+  /* customers derived from the log */
+  const plans = ['Gold', 'Silver', 'Gold', 'Family'];
+  const customers = Object.values(DP.redemptions.reduce((m, r) => {
+    const c = m[r.phone] || (m[r.phone] = { name: r.customer, phone: r.phone, uses: 0, saved: 0, spent: 0, last: r.at, agent: DP.agents[r.phone.charCodeAt(3) % DP.agents.length], plan: plans[r.phone.charCodeAt(6) % plans.length], list: [] });
+    c.uses++; c.saved += r.discount; c.spent += r.paid; c.list.push(r); if (r.at > c.last) c.last = r.at; return c;
+  }, {}));
+
+  const norm = (s) => String(s).toLowerCase().replace(/\s/g, '');
+  const match = (r) => { const t = norm(q.value); return !t || norm(r.phone + r.customer + r.coupon + r.id).includes(t); };
+
+  function render() {
+    document.querySelectorAll('[data-view]').forEach((b) => { const on = b.dataset.view === view; b.className = 'h-9 px-4 rounded-lg ' + (on ? 'bg-ink text-white' : 'text-ink-3'); b.setAttribute('aria-selected', on); });
+    document.getElementById('clear').classList.toggle('hidden', !q.value);
+    fs.style.display = view === 'log' ? '' : 'none';
+    fr.style.display = view === 'log' ? '' : 'none';
+    view === 'log' ? log() : people();
+  }
+
+  function log() {
+    const rows = DP.redemptions.filter((r) => match(r) && (!fr.value || r.restaurantId === fr.value) && (!fs.value || r.status === fs.value));
+    const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
+    document.getElementById('totals').innerHTML = `<span><span class="text-ink-3">Redemptions</span> <b class="tnum">${rows.length}</b></span><span><span class="text-ink-3">Bills</span> <b class="tnum">${DP.inr(sum('bill'))}</b></span><span><span class="text-ink-3">Discount given</span> <b class="tnum text-mint-700">${DP.inr(sum('discount'))}</b></span><span><span class="text-ink-3">Collected</span> <b class="tnum">${DP.inr(sum('paid'))}</b></span>`;
+    document.getElementById('th').innerHTML = `<tr class="text-left text-[11px] font-bold uppercase tracking-[.1em] text-ink-4 border-b border-line"><th class="py-3 pl-5">Redemption</th><th>When</th><th>Customer</th><th>Restaurant · offer</th><th class="text-right">Bill</th><th class="text-right">Discount</th><th class="text-right">Paid</th><th class="pr-5 text-right">Status</th></tr>`;
+    document.getElementById('rows').innerHTML = rows.map((r) => `
+      <tr class="hover:bg-ground/60 cursor-pointer" data-id="${r.id}">
+        <td class="py-3 pl-5"><p class="font-mono text-[13px] font-semibold">${r.id}</p><p class="font-mono text-[11px] text-ink-4">${r.coupon}</p></td>
+        <td class="whitespace-nowrap"><p>${DP.date(r.at)}, ${DP.time(r.at)}</p><p class="text-[11px] text-ink-4">${DP.ago(r.at)}</p></td>
+        <td><p class="font-semibold">${r.customer}</p><p class="text-xs text-ink-3 tnum">${r.phone}</p></td>
+        <td class="max-w-[260px]"><p class="font-medium truncate">${r.restaurant}</p><p class="text-xs text-ink-3 truncate">${r.offer}</p></td>
+        <td class="text-right tnum">${DP.inr(r.bill)}</td>
+        <td class="text-right tnum text-mint-700 font-semibold">− ${DP.inr(r.discount)}</td>
+        <td class="text-right tnum font-semibold">${DP.inr(r.paid)} <span class="block text-[11px] font-medium text-ink-4">${r.method}</span></td>
+        <td class="pr-5 text-right">${DP.pill(r.status)}</td>
+      </tr>`).join('') || `<tr><td colspan="8" class="py-14 text-center"><p class="font-semibold">No redemptions match</p><p class="text-sm text-ink-3 mt-1">Try the full mobile number without +91, or clear the filters.</p></td></tr>`;
+    document.querySelectorAll('[data-id]').forEach((tr) => tr.addEventListener('click', () => detail(tr.dataset.id)));
+  }
+
+  function people() {
+    const t = norm(q.value);
+    const rows = customers.filter((c) => !t || norm(c.phone + c.name).includes(t)).sort((a, b) => b.last - a.last);
+    document.getElementById('totals').innerHTML = `<span><span class="text-ink-3">Customers</span> <b class="tnum">${rows.length}</b></span><span><span class="text-ink-3">Total saved by them</span> <b class="tnum text-mint-700">${DP.inr(rows.reduce((a, c) => a + c.saved, 0))}</b></span>`;
+    document.getElementById('th').innerHTML = `<tr class="text-left text-[11px] font-bold uppercase tracking-[.1em] text-ink-4 border-b border-line"><th class="py-3 pl-5">Customer</th><th>Mobile (ID)</th><th>Plan</th><th>Sold by</th><th class="text-right">Coupons used</th><th class="text-right">Saved</th><th class="pr-5 text-right">Last seen</th></tr>`;
+    document.getElementById('rows').innerHTML = rows.map((c) => `
+      <tr class="hover:bg-ground/60 cursor-pointer" data-ph="${c.phone}">
+        <td class="py-3 pl-5"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-brand-50 text-brand-700 grid place-items-center text-xs font-bold">${c.name.split(' ').map((w) => w[0]).join('')}</span><span class="font-semibold">${c.name}</span></div></td>
+        <td class="tnum font-medium">+91 ${c.phone}</td>
+        <td>${c.plan}</td>
+        <td><span class="font-mono text-xs bg-ground px-2 py-1 rounded-md">${c.agent.code}</span></td>
+        <td class="text-right tnum">${c.uses}</td>
+        <td class="text-right tnum text-mint-700 font-semibold">${DP.inr(c.saved)}</td>
+        <td class="pr-5 text-right text-ink-3">${DP.ago(c.last)}</td>
+      </tr>`).join('') || `<tr><td colspan="7" class="py-14 text-center text-ink-3">No customer with that number.</td></tr>`;
+    document.querySelectorAll('[data-ph]').forEach((tr) => tr.addEventListener('click', () => customer(tr.dataset.ph)));
+  }
+
+  function detail(id) {
+    const r = DP.redemptions.find((x) => x.id === id);
+    const t = (m) => new Date(r.at.getTime() + m * 1000);
+    const steps = [
+      ['qr', 'Scanned counter QR', r.restaurantId, t(-95)],
+      ['ticket', 'Coupon applied', r.coupon + ' · ' + r.offer, t(-60)],
+      ['upi', 'Paid ' + DP.inr(r.paid) + ' by ' + r.method, 'Razorpay pay_' + r.id.slice(3) + 'k2Q', t(0)],
+      ...(r.status === 'settled' ? [['bank', 'Settled to restaurant', 'Next working day, less 8% platform fee', t(86400)]] : []),
+      ...(r.status === 'refunded' ? [['refund', 'Refunded to customer', 'Back to source in 3–5 days', t(7200)]] : []),
+      ...(r.status === 'disputed' ? [['flag', 'Dispute opened', 'Settlement held until resolved', t(3600)]] : []),
+    ];
+    const d = DP.drawer(`
+      <div class="px-6 h-16 flex items-center justify-between border-b border-line">
+        <p class="font-bold font-mono">${r.id}</p>
+        <button data-x class="press w-9 h-9 rounded-xl hover:bg-ground grid place-items-center" aria-label="Close">${icon('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="p-6 space-y-6">
+        <div class="flex items-start justify-between gap-4">
+          <div><p class="text-sm text-ink-3">${r.restaurant}</p><p class="text-3xl font-extrabold tnum">${DP.inr(r.paid)}</p><p class="text-sm text-ink-3">bill ${DP.inr(r.bill)} · discount <span class="text-mint-700 font-semibold">${DP.inr(r.discount)}</span></p></div>
+          ${DP.pill(r.status)}
+        </div>
+        <div class="rounded-2xl bg-ground p-4 grid grid-cols-2 gap-3 text-sm">
+          <div><p class="text-xs text-ink-3">Customer</p><p class="font-semibold">${r.customer}</p><p class="tnum text-ink-2">+91 ${r.phone}</p></div>
+          <div><p class="text-xs text-ink-3">Coupon</p><p class="font-mono font-semibold">${r.coupon}</p><p class="text-ink-2">${r.offer}</p></div>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold">Trail</h3>
+          <ol class="mt-3 relative">
+            ${steps.map(([ic, h, s, at], i) => `<li class="relative flex gap-3 pb-5">
+              ${i < steps.length - 1 ? '<span class="absolute left-[15px] top-8 bottom-0 w-px bg-line"></span>' : ''}
+              <span class="w-8 h-8 shrink-0 rounded-full bg-white border border-line grid place-items-center text-brand-600">${icon(ic, 'w-4 h-4')}</span>
+              <div class="flex-1 min-w-0"><p class="text-[13px] font-semibold">${h}</p><p class="text-xs text-ink-3 truncate font-mono">${s}</p></div>
+              <span class="text-[11px] text-ink-4 tnum whitespace-nowrap">${at.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span></li>`).join('')}
+          </ol>
+        </div>
+      </div>
+      <div class="mt-auto sticky bottom-0 bg-white border-t border-line p-4 flex gap-2">
+        <button data-dispute class="press flex-1 h-11 rounded-xl border border-line text-sm font-semibold ${r.status !== 'settled' && r.status !== 'pending' ? 'opacity-40 pointer-events-none' : ''}">Open dispute</button>
+        <button data-refund class="press flex-1 h-11 rounded-xl bg-ink text-white text-sm font-semibold ${r.status === 'refunded' ? 'opacity-40 pointer-events-none' : ''}">Refund ${DP.inr(r.paid)}</button>
+      </div>`);
+    d.el.querySelector('[data-refund]').addEventListener('click', () => DP.confirm({ title: 'Refund ' + DP.inr(r.paid) + ' to ' + r.customer + '?', body: 'Money goes back to the original ' + r.method + ' source. The coupon is returned to their wallet and the restaurant payout is reduced.', cta: 'Refund', tone: 'danger', onOk: () => { r.status = 'refunded'; d.close(); render(); DP.toast('Refund started for ' + r.id); } }));
+    d.el.querySelector('[data-dispute]').addEventListener('click', () => { r.status = 'disputed'; d.close(); render(); DP.toast('Dispute opened. Settlement for this bill is on hold.'); });
+  }
+
+  function customer(ph) {
+    const c = customers.find((x) => x.phone === ph);
+    DP.drawer(`
+      <div class="px-6 h-16 flex items-center justify-between border-b border-line"><p class="font-bold">Customer</p><button data-x class="press w-9 h-9 rounded-xl hover:bg-ground grid place-items-center" aria-label="Close">${icon('x', 'w-4 h-4')}</button></div>
+      <div class="p-6 space-y-5">
+        <div class="flex items-center gap-4"><span class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-700 grid place-items-center text-lg font-bold">${c.name.split(' ').map((w) => w[0]).join('')}</span>
+          <div><h2 class="text-xl font-bold">${c.name}</h2><p class="text-sm text-ink-3 tnum">+91 ${c.phone} · ${c.plan} member</p><p class="text-xs text-ink-4 mt-0.5">Sold by ${c.agent.name} <span class="font-mono">${c.agent.code}</span></p></div></div>
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="rounded-2xl bg-ground p-3"><p class="text-xl font-extrabold tnum">${c.uses}</p><p class="text-[11px] font-semibold text-ink-3">coupons used</p></div>
+          <div class="rounded-2xl bg-mint-50 p-3"><p class="text-xl font-extrabold tnum text-mint-700">${DP.inr(c.saved)}</p><p class="text-[11px] font-semibold text-mint-700">saved</p></div>
+          <div class="rounded-2xl bg-ground p-3"><p class="text-xl font-extrabold tnum">${DP.inr(c.spent)}</p><p class="text-[11px] font-semibold text-ink-3">paid at partners</p></div>
+        </div>
+        <ul class="divide-y divide-line text-sm">${c.list.map((r) => `<li class="py-3 flex items-center justify-between gap-3"><span class="min-w-0"><span class="block font-semibold truncate">${r.restaurant}</span><span class="block text-xs text-ink-3 truncate">${r.offer} · ${DP.date(r.at)}</span></span><span class="text-right shrink-0">${DP.pill(r.status)}<span class="block mt-1 text-xs tnum">${DP.inr(r.paid)}</span></span></li>`).join('')}</ul>
+        <button class="w-full h-11 rounded-xl border border-line text-sm font-semibold" onclick="DP.toast('Recovery link sent to the new number on file')">Move account to a new number</button>
+      </div>`);
+  }
+
+  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { view = b.dataset.view; render(); }));
+  [q, fr, fs].forEach((el) => el.addEventListener('input', render));
+  document.getElementById('clear').addEventListener('click', () => { q.value = ''; render(); q.focus(); });
+  document.getElementById('csv').addEventListener('click', () => DP.exportReport('redemptions'));
+  document.getElementById('gq').value = q.value;
+  render();
+</script>
+</body>
+</html>

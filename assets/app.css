@@ -1,0 +1,290 @@
+/* DinePass — shared styles that Tailwind utilities don't cover:
+   motion, the ticket/coupon shape, the membership-card guilloche, scanner. */
+
+:root {
+  --ink: #0F1B2D;
+  --ground: #F3F5F9;
+  --line: #E3E8EF;
+  /* default brand palette (cobalt); theme.js overrides these */
+  --b50: 238 242 255; --b100: 221 228 253; --b200: 187 201 250; --b300: 143 166 245; --b400: 95 127 236;
+  --b500: 59 91 219; --b600: 43 71 196; --b700: 35 57 158; --b800: 28 46 124; --b900: 20 32 90;
+  --brand: rgb(var(--b500));
+  --brand-700: rgb(var(--b700));
+  --mint: #0E8A5D;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+body {
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.tnum { font-variant-numeric: tabular-nums; }
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 8px; }
+::selection { background: rgb(var(--b100)); }
+
+/* ---------- Entrance motion ---------- */
+/* transform-only: content is readable even if animations never run */
+@keyframes rise { from { transform: translateY(12px); } to { transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+.rise { animation: rise .7s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.stagger > * { animation: rise .65s var(--ease-out) both; }
+.stagger > *:nth-child(1) { animation-delay: 30ms; }
+.stagger > *:nth-child(2) { animation-delay: 90ms; }
+.stagger > *:nth-child(3) { animation-delay: 150ms; }
+.stagger > *:nth-child(4) { animation-delay: 210ms; }
+.stagger > *:nth-child(5) { animation-delay: 270ms; }
+.stagger > *:nth-child(6) { animation-delay: 330ms; }
+.stagger > *:nth-child(7) { animation-delay: 390ms; }
+.stagger > *:nth-child(n+8) { animation-delay: 440ms; }
+
+/* ---------- Press feedback ---------- */
+.press { transition: transform .18s var(--ease-out), box-shadow .2s, background-color .2s, border-color .2s, color .2s; }
+.press:active { transform: scale(.97); }
+.lift-hover { transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out); }
+@media (hover: hover) { .lift-hover:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -20px rgba(15,27,45,.35); } }
+
+/* ---------- Coupon ticket: side notches + perforation ---------- */
+.ticket {
+  --notch: 11px;
+  --stub: 92px;
+  position: relative;
+  background: #fff;
+  border-radius: 16px;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+          mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+.ticket .perf {
+  position: absolute; top: 14px; bottom: 14px; right: var(--stub); width: 0;
+  border-left: 2px dashed #DCE2EA;
+}
+.ticket-used { filter: grayscale(1); opacity: .72; }
+
+/* tear-off moment after a successful redemption */
+@keyframes tear-stub {
+  0% { transform: none; }
+  30% { transform: rotate(-2deg) translateX(2px); }
+  100% { transform: translate(60px, 120px) rotate(28deg); opacity: 0; }
+}
+@keyframes settle-main { 0% { transform: none; } 40% { transform: translateX(-3px); } 100% { transform: none; } }
+.tear .stub { animation: tear-stub 1.1s .5s var(--ease-out) forwards; transform-origin: left top; }
+.tear .main { animation: settle-main .6s .45s var(--ease-out); }
+
+/* ---------- Membership card ---------- */
+.member-card {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: rgb(var(--b900));
+  color: #fff;
+}
+.member-card::before {
+  /* guilloche-like engraving, the way printed vouchers and notes are secured */
+  content: ""; position: absolute; inset: -40%; z-index: -1; opacity: .5;
+  background:
+    repeating-radial-gradient(circle at 78% 20%, rgba(255,255,255,.09) 0 1px, transparent 1px 9px),
+    repeating-radial-gradient(circle at 10% 110%, rgb(var(--b300) / .16) 0 1px, transparent 1px 11px);
+}
+.member-card::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.12) 45%, transparent 60%);
+  transform: translateX(-100%);
+  animation: sheen 6s 1.2s ease-in-out infinite;
+}
+@keyframes sheen { 0%, 70% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+/* ---------- Live verification band (screenshots can't fake motion) ---------- */
+.live-band {
+  background: repeating-linear-gradient(-45deg, #0E8A5D 0 14px, #14A06C 14px 28px);
+  background-size: 40px 40px;
+  animation: band 1.2s linear infinite;
+}
+@keyframes band { to { background-position: 40px 0; } }
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.breathe { animation: breathe 1.4s ease-in-out infinite; }
+
+/* ---------- QR scanner ---------- */
+.scan-frame { position: relative; }
+.scan-frame .corner { position: absolute; width: 34px; height: 34px; border-color: #fff; border-style: solid; border-width: 0; }
+.scan-frame .tl { top: 0; left: 0; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 18px; }
+.scan-frame .tr { top: 0; right: 0; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 18px; }
+.scan-frame .bl { bottom: 0; left: 0; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 18px; }
+.scan-frame .br { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 18px; }
+.scan-line {
+  position: absolute; left: 8%; right: 8%; height: 2px; top: 10%;
+  background: rgb(var(--b300)); box-shadow: 0 0 18px 4px rgb(var(--b300) / .55);
+  animation: scan 2.2s ease-in-out infinite alternate;
+}
+@keyframes scan { to { top: 88%; } }
+.scan-found .corner { border-color: #34B585; transition: border-color .3s; }
+.scan-found .scan-line { display: none; }
+
+/* ---------- Bottom sheet + overlays ---------- */
+.overlay { position: fixed; inset: 0; background: rgba(15,27,45,.45); backdrop-filter: blur(2px); animation: fade .25s ease both; z-index: 60; }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-in { from { transform: translateY(24px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet { animation: sheet-up .45s var(--ease-out) both; }
+@media (min-width: 640px) { .sheet { animation-name: sheet-in; } }
+@keyframes drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+.drawer { animation: drawer-in .45s var(--ease-out) both; }
+
+/* ---------- Success check ---------- */
+.check-circle { animation: pop .6s var(--ease-spring) both; }
+.check-path { stroke-dasharray: 48; stroke-dashoffset: 48; animation: draw .5s .35s var(--ease-out) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes ring { from { transform: scale(.8); opacity: .6; } to { transform: scale(1.9); opacity: 0; } }
+.ring { animation: ring 1.6s var(--ease-out) infinite; }
+
+/* ---------- Spinner ---------- */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin .8s linear infinite; }
+
+/* ---------- Toast ---------- */
+@keyframes toast-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.toast { animation: toast-in .4s var(--ease-out) both; }
+
+/* ---------- Tabs underline ---------- */
+.seg-indicator { transition: transform .4s var(--ease-out), width .4s var(--ease-out); }
+
+/* ---------- OTP boxes ---------- */
+.otp-box { caret-color: var(--brand); transition: border-color .2s, box-shadow .2s, transform .2s var(--ease-spring); }
+.otp-box:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgb(var(--b500) / .16); transform: translateY(-1px); }
+.otp-box.filled { border-color: rgb(var(--b300)); background: rgb(var(--b50)); }
+@keyframes shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); } 30%, 50%, 70% { transform: translateX(-4px); } 40%, 60% { transform: translateX(4px); } }
+.shake { animation: shake .45s; }
+
+/* ---------- Charts ---------- */
+.bar { transform-box: fill-box; transform-origin: bottom; animation: grow .8s var(--ease-out) both; }
+@keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes row-in { from { background: rgb(var(--b50)); transform: translateY(-6px); opacity: 0; } 40% { opacity: 1; transform: none; } to { background: transparent; } }
+.row-new { animation: row-in 2.2s var(--ease-out) both; }
+
+/* scrollbars inside admin tables */
+.scroll-x { overflow-x: auto; scrollbar-width: thin; }
+.no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+/* admin tables: breathing room between columns (first/last cells set their own edge padding) */
+table th, table td { padding-left: .75rem; padding-right: .75rem; }
+
+/* admin side menu: hidden off-canvas below 1024px without waiting for Tailwind to generate classes */
+#sidenav { transform: translateX(-100%); transition: transform .3s var(--ease-out); }
+#sidenav.open { transform: none; }
+@media (min-width: 1024px) { #sidenav { transform: none; } }
+
+/* ================= Customer UI kit ================= */
+body.ambient { isolation: isolate; background: #F4F6F8; }
+body.ambient::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(900px 460px at 6% -12%, rgb(var(--b200) / .55), transparent 62%),
+    radial-gradient(760px 420px at 100% -6%, rgb(var(--b100) / .9), transparent 60%),
+    radial-gradient(600px 400px at 60% 110%, rgb(var(--b100) / .5), transparent 60%);
+}
+body.ambient::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(rgb(15 27 45 / .07) 1px, transparent 1.2px); background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 520px); mask-image: linear-gradient(to bottom, #000, transparent 520px);
+}
+.glass {
+  background: rgb(255 255 255 / .74);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
+  border: 1px solid rgb(255 255 255 / .8);
+  box-shadow: 0 1px 0 rgb(255 255 255 / .7) inset, 0 12px 32px -16px rgb(15 27 45 / .22);
+}
+.tile { background: rgb(255 255 255 / .86); border: 1px solid rgb(255 255 255 / .9); border-radius: 24px;
+  box-shadow: 0 1px 2px rgb(15 27 45 / .05), 0 16px 40px -24px rgb(15 27 45 / .25); }
+.btn-glow {
+  background: linear-gradient(180deg, rgb(var(--b500)), rgb(var(--b700)));
+  box-shadow: 0 10px 22px -10px rgb(var(--b600) / .8), inset 0 1px 0 rgb(255 255 255 / .25);
+  transition: transform .18s var(--ease-out), box-shadow .25s, filter .2s;
+}
+.btn-glow:hover { filter: brightness(1.08); box-shadow: 0 14px 28px -10px rgb(var(--b600) / .9), inset 0 1px 0 rgb(255 255 255 / .3); }
+.avatar-grad { background: linear-gradient(135deg, rgb(var(--b400)), rgb(var(--b800))); }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8792A5; }
+
+/* Membership pass */
+.pass {
+  position: relative; overflow: hidden; isolation: isolate; color: #fff; border-radius: 26px;
+  background: linear-gradient(140deg, rgb(var(--b600)) 0%, rgb(var(--b800)) 48%, rgb(var(--b900)) 100%);
+  box-shadow: 0 34px 60px -32px rgb(var(--b900) / .85), inset 0 1px 0 rgb(255 255 255 / .18);
+  transition: transform .5s var(--ease-out); will-change: transform;
+}
+.pass::before {
+  content: ""; position: absolute; inset: -30%; z-index: -1; opacity: .55;
+  background:
+    repeating-radial-gradient(circle at 85% 10%, rgb(255 255 255 / .08) 0 1px, transparent 1px 10px),
+    repeating-radial-gradient(circle at 0% 120%, rgb(var(--b300) / .2) 0 1px, transparent 1px 12px);
+}
+.pass::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; mix-blend-mode: soft-light;
+  background: radial-gradient(420px circle at var(--mx, 30%) var(--my, 0%), rgb(255 255 255 / .55), transparent 45%),
+              linear-gradient(115deg, transparent 30%, rgb(255 220 180 / .25) 45%, rgb(160 220 255 / .25) 55%, transparent 70%);
+}
+.pass-chip { display: block; width: 46px; height: 34px; border-radius: 8px;
+  background: linear-gradient(135deg, #F6E3A1, #C9A24A 45%, #F3DC8E 60%, #B88C2E);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15);
+  -webkit-mask: linear-gradient(#000 0 0); }
+.pass-chip { background-image: linear-gradient(90deg, transparent 32%, rgb(0 0 0 / .18) 32% 34%, transparent 34% 66%, rgb(0 0 0 / .18) 66% 68%, transparent 68%), linear-gradient(0deg, transparent 46%, rgb(0 0 0 / .18) 46% 54%, transparent 54%), linear-gradient(135deg, #F6E3A1, #C9A24A 45%, #F3DC8E 60%, #B88C2E); }
+
+/* Restaurant cover art */
+.cover { position: relative; overflow: hidden; color: #fff;
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--tone) 45%, #fff) 0%, transparent 55%),
+    radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--tone) 65%, #000) 0%, transparent 65%),
+    var(--tone); }
+.cover::before { content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(rgb(255 255 255 / .2) 1px, transparent 1.3px); background-size: 14px 14px;
+  -webkit-mask-image: linear-gradient(120deg, transparent 35%, #000); mask-image: linear-gradient(120deg, transparent 35%, #000); }
+.cover .art { position: absolute; right: -14px; bottom: -22px; width: 128px; height: 128px; color: rgb(255 255 255 / .22);
+  transform: rotate(-12deg); transition: transform .6s var(--ease-out); }
+.drop { text-shadow: 0 2px 12px rgb(0 0 0 / .18); }
+
+/* Vertical coupon ticket */
+.vt-wrap { list-style: none; filter: drop-shadow(0 1px 1px rgb(15 27 45 / .07)) drop-shadow(0 14px 22px rgb(15 27 45 / .08));
+  transition: transform .4s var(--ease-out), filter .4s; }
+@media (hover: hover) {
+  .vt-wrap:hover { transform: translateY(-4px); filter: drop-shadow(0 2px 2px rgb(15 27 45 / .08)) drop-shadow(0 22px 30px rgb(15 27 45 / .14)); }
+  .vt-wrap:hover .art { transform: rotate(-4deg) scale(1.08); }
+}
+.vticket { --cut: 118px; position: relative; background: #fff; border-radius: 20px; overflow: hidden;
+  -webkit-mask: radial-gradient(circle 11px at 0 var(--cut), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% var(--cut), #0000 98%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 11px at 0 var(--cut), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% var(--cut), #0000 98%, #000) right / 51% 100% no-repeat; }
+.vticket .perf-h { position: absolute; left: 18px; right: 18px; top: var(--cut); border-top: 2px dashed #E2E7EE; }
+.vt-wrap.is-off .cover, .vt-wrap.is-used .cover { filter: grayscale(.85) brightness(.95); }
+.vt-wrap.is-off { opacity: .7; }
+.stamp { position: absolute; right: 14px; top: 50%; transform: translateY(-50%) rotate(-10deg); padding: 4px 10px; border: 2px solid rgb(255 255 255 / .85);
+  border-radius: 8px; font-size: 11px; font-weight: 800; letter-spacing: .2em; color: #fff; }
+
+/* Pills with sliding indicator */
+.seg { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: 14px; background: rgb(15 27 45 / .05); }
+.seg button { position: relative; z-index: 1; height: 36px; padding: 0 16px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #5B6779; transition: color .3s; white-space: nowrap; }
+.seg button[aria-selected="true"] { color: #0F1B2D; }
+.seg .seg-pill { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgb(15 27 45 / .14); transition: transform .45s var(--ease-out), width .45s var(--ease-out); }
+
+/* Chips */
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 6px; border-radius: 999px; background: rgb(255 255 255 / .8);
+  border: 1px solid #E4E8EE; font-size: 13px; font-weight: 600; color: #33415C; white-space: nowrap; transition: all .25s; }
+.chip[aria-pressed="true"] { background: #0F1B2D; border-color: #0F1B2D; color: #fff; }
+.chip .dot { width: 26px; height: 26px; border-radius: 999px; }
+
+/* CTA tile */
+.cta-tile { position: relative; overflow: hidden; isolation: isolate; color: #fff; border-radius: 24px;
+  background: radial-gradient(120% 90% at 100% 0%, rgb(var(--b400)), transparent 60%), linear-gradient(160deg, rgb(var(--b600)), rgb(var(--b900)));
+  box-shadow: 0 24px 48px -28px rgb(var(--b800) / .9); }
+.cta-tile .scan-ico { position: relative; width: 64px; height: 64px; }
+.cta-tile .scan-ico .bar { position: absolute; left: 10px; right: 10px; height: 2px; top: 14px; background: #fff; box-shadow: 0 0 12px 2px rgb(255 255 255 / .7); animation: scan 1.8s ease-in-out infinite alternate; }
+.ring-arc { animation: ring-in 1.2s var(--ease-out) both; }
+@keyframes ring-in { from { stroke-dashoffset: var(--c); } }
+
+/* Receipt edge */
+.zigzag { -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%; padding-bottom: 18px; }

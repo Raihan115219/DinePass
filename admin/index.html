@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Overview · DinePass Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../assets/tw.js"></script>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/icons.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/admin.js"></script>
+</head>
+<body class="bg-ground text-ink font-sans">
+<div class="lg:pl-[248px] min-h-screen">
+  <header id="topbar"></header>
+  <main class="px-4 sm:px-8 py-8 max-w-[1400px]">
+
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div id="pagehead"></div>
+      <label class="inline-flex items-center gap-2 text-[13px] font-semibold text-ink-2">
+        <span class="text-ink-3">Period</span>
+        <select id="period" class="h-10 px-3 rounded-lg border border-line bg-white font-semibold">
+          <option>Last 30 days</option><option>This month</option><option>Last 7 days</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- KPIs: one strip -->
+    <section class="mt-6 rounded-2xl bg-white border border-line grid grid-cols-2 xl:grid-cols-4 divide-line [&>*]:border-line" id="kpis"></section>
+
+    <!-- Revenue + attention -->
+    <section class="mt-6 grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <article class="xl:col-span-2 rounded-2xl bg-white border border-line p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="font-bold">Membership revenue</h2>
+            <p class="mt-1 text-3xl font-extrabold tnum" id="chart-total"></p>
+          </div>
+          <div class="grid grid-cols-2 p-1 rounded-lg bg-ground text-xs font-semibold" role="tablist">
+            <button data-metric="revenue" class="h-8 px-3 rounded-md">Revenue</button>
+            <button data-metric="sold" class="h-8 px-3 rounded-md">Memberships</button>
+          </div>
+        </div>
+        <div id="chart" class="mt-5 -mx-1"></div>
+      </article>
+
+      <article class="rounded-2xl bg-white border border-line p-6">
+        <h2 class="font-bold">Needs attention</h2>
+        <ul class="mt-4 divide-y divide-line" id="attention"></ul>
+      </article>
+    </section>
+
+    <!-- Recent + partners -->
+    <section class="mt-6 grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <article class="xl:col-span-2 rounded-2xl bg-white border border-line">
+        <div class="px-6 pt-5 pb-3 flex items-center justify-between gap-3">
+          <h2 class="font-bold">Latest redemptions</h2>
+          <a href="redemptions.html" class="text-[13px] font-semibold text-brand-600 hover:underline">View all</a>
+        </div>
+        <div class="scroll-x">
+          <table class="w-full min-w-[600px] text-sm">
+            <thead><tr class="text-left text-[11px] font-bold uppercase tracking-[.1em] text-ink-4 bg-ground/60">
+              <th class="py-2.5 pl-6">Time</th><th>Restaurant</th><th>Customer</th><th class="text-right">Paid</th><th class="pr-6 text-right">Status</th></tr></thead>
+            <tbody id="feed" class="divide-y divide-line"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="rounded-2xl bg-white border border-line p-6">
+        <div class="flex items-center justify-between"><h2 class="font-bold">Top field partners</h2><a href="sales.html" class="text-[13px] font-semibold text-brand-600 hover:underline">View all</a></div>
+        <ol class="mt-5 space-y-4" id="leaders"></ol>
+      </article>
+    </section>
+  </main>
+</div>
+
+<script>
+  DP.admin({ page: 'index.html', title: 'Overview', subtitle: 'Memberships, money and partners across Kolkata.' });
+
+  const sold = DP.daily.reduce((a, d) => a + d.sold, 0);
+  const revenue = DP.daily.reduce((a, d) => a + d.revenue, 0);
+  const commDue = DP.agents.reduce((a, x) => a + DP.agentStats(x).due, 0);
+  const payout = DP.restaurants.filter((r) => !r.hold).reduce((a, r) => a + r.payout, 0);
+  const held = DP.restaurants.filter((r) => r.hold).reduce((a, r) => a + r.payout, 0);
+  const first = DP.daily.slice(0, 15).reduce((a, d) => a + d.sold, 0), second = DP.daily.slice(15).reduce((a, d) => a + d.sold, 0);
+  const growth = Math.round(((second - first) / first) * 100);
+
+  const kpi = (label, value, foot, i) => `
+    <div class="p-6 ${i % 2 ? 'border-l' : ''} ${i > 1 ? 'border-t xl:border-t-0' : ''} ${i === 2 ? 'xl:border-l' : ''}">
+      <p class="text-[13px] font-semibold text-ink-3">${label}</p>
+      <p class="mt-2 text-[28px] font-extrabold tracking-tight tnum leading-none whitespace-nowrap">${value}</p>
+      <p class="mt-2 text-xs text-ink-3">${foot}</p>
+    </div>`;
+  document.getElementById('kpis').innerHTML =
+    kpi('Memberships sold', sold.toLocaleString('en-IN'), `<span class="font-bold text-mint-700">▲ ${growth}%</span> vs previous 15 days`, 0) +
+    kpi('Revenue collected', DP.compact(revenue), 'All online · UPI 74%, cards 26%', 1) +
+    kpi('Commission owed', DP.inr(commDue), 'Pays out on 20 Dec', 2) +
+    kpi('Restaurant payouts', DP.compact(payout), `<span class="font-semibold text-rose-700">${DP.compact(held)} on hold</span>`, 3);
+
+  let metric = 'revenue';
+  function drawChart() {
+    document.querySelectorAll('[data-metric]').forEach((b) => { const on = b.dataset.metric === metric; b.className = 'h-8 px-3 rounded-md ' + (on ? 'bg-white shadow-sm text-ink' : 'text-ink-3'); b.setAttribute('aria-selected', on); });
+    const data = DP.daily.map((d) => ({ label: DP.date(d.date), tip: d.date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }), value: metric === 'revenue' ? d.revenue : d.sold, sub: metric === 'revenue' ? d.sold + ' sold' : DP.inr(d.revenue) }));
+    document.getElementById('chart-total').textContent = metric === 'revenue' ? DP.inr(revenue) : sold.toLocaleString('en-IN') + ' memberships';
+    DP.barChart(document.getElementById('chart'), data, { height: 220, fmt: metric === 'revenue' ? (v, axis) => axis ? (v >= 1000 ? '₹' + Math.round(v / 1000) + 'k' : '₹' + v) : DP.inr(v) : (v) => Math.round(v) });
+  }
+  document.querySelectorAll('[data-metric]').forEach((b) => b.addEventListener('click', () => { metric = b.dataset.metric; drawChart(); }));
+  drawChart();
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawChart, 150); });
+
+  const flagged = DP.agents.find((a) => a.flag);
+  const att = [
+    ['rose', 'Fraud check', `${flagged.name} · 9 sign-ups from one device`, 'sales.html?code=' + flagged.code],
+    ['rose', 'Payout held', 'The Biryani Room · ' + DP.compact(DP.restaurant('BIR-KOL-008').payout), 'settlements.html'],
+    ['amber', 'Disputes', DP.disputes.filter((d) => d.status === 'open').length + ' refunds waiting for a decision', 'settlements.html'],
+    ['amber', 'KYC pending', 'Tandoor Tales · bank proof missing', 'restaurants.html'],
+  ];
+  document.getElementById('attention').innerHTML = att.map(([t, h, sub, href]) => `
+    <li><a href="${href}" class="group flex items-center gap-3 py-3 first:pt-0">
+      <span class="w-2 h-2 shrink-0 rounded-full ${t === 'rose' ? 'bg-rose-600' : 'bg-amber-600'}"></span>
+      <span class="flex-1 min-w-0"><span class="block text-[13px] font-semibold">${h}</span><span class="block text-xs text-ink-3 truncate">${sub}</span></span>
+      <span class="text-ink-4 group-hover:text-ink">${icon('chevronRight', 'w-4 h-4')}</span>
+    </a></li>`).join('');
+
+  const feed = document.getElementById('feed');
+  const row = (r, isNew) => `<tr class="${isNew ? 'row-new' : ''}">
+    <td class="py-3 pl-6 text-ink-3 tnum whitespace-nowrap">${DP.time(r.at)}</td>
+    <td class="py-3 font-semibold whitespace-nowrap">${r.restaurant}</td>
+    <td class="py-3"><span class="font-medium">${r.customer}</span> <span class="block text-ink-4 tnum text-xs">${r.phone}</span></td>
+    <td class="py-3 text-right tnum font-semibold">${DP.inr(r.paid)}<span class="block text-[11px] font-medium text-mint-700">saved ${DP.inr(r.discount)}</span></td>
+    <td class="py-3 pr-6 text-right">${DP.pill(r.status)}</td></tr>`;
+  feed.innerHTML = DP.redemptions.slice(0, 6).map((r) => row(r)).join('');
+  setInterval(() => {
+    const base = DP.redemptions[Math.floor(Math.random() * DP.redemptions.length)];
+    feed.insertAdjacentHTML('afterbegin', row({ ...base, at: new Date(), status: 'pending', customer: DP.customerNames[Math.floor(Math.random() * DP.customerNames.length)] }, true));
+    if (feed.children.length > 6) feed.lastElementChild.remove();
+  }, 8000);
+
+  const topAgents = [...DP.agents].filter((a) => a.active).sort((a, b) => b.sold - a.sold).slice(0, 5);
+  const best = topAgents[0].sold;
+  document.getElementById('leaders').innerHTML = topAgents.map((a) => `
+    <li>
+      <div class="flex items-center justify-between gap-3 text-[13px]">
+        <span class="font-semibold truncate">${a.name} <span class="font-mono text-[11px] text-ink-4 font-medium">${a.code}</span></span>
+        <span class="font-bold tnum">${a.sold}</span>
+      </div>
+      <div class="mt-1.5 h-1.5 rounded-full bg-ground overflow-hidden"><div class="h-full rounded-full bg-brand-500" style="width:${(a.sold / best) * 100}%"></div></div>
+    </li>`).join('');
+  document.getElementById('period').addEventListener('change', () => DP.toast('Period filter connects to live data in the real build'));
+</script>
+</body>
+</html>

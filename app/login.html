@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in · DinePass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../assets/tw.js"></script>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/icons.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/customer.js"></script>
+<style>
+  .float-a { animation: floatA 7s ease-in-out infinite; }
+  .float-b { animation: floatB 8s ease-in-out infinite; }
+  @keyframes floatA { 0%,100% { transform: rotate(-7deg); } 50% { transform: translateY(-10px) rotate(-5deg); } }
+  @keyframes floatB { 0%,100% { transform: rotate(5deg); } 50% { transform: translateY(8px) rotate(7deg); } }
+</style>
+</head>
+<body class="bg-white text-ink font-sans">
+<div class="min-h-screen grid grid-cols-1 lg:grid-cols-[1.05fr_1fr]">
+
+  <!-- Brand side -->
+  <section class="pass !rounded-none relative overflow-hidden text-white px-6 sm:px-12 lg:px-16 py-8 lg:py-12 flex flex-col">
+    <div class="flex items-center justify-between">
+      <a href="../index.html" class="flex items-center gap-2.5 font-bold text-lg"><span data-logo data-cls="w-9 h-9"></span> DinePass</a>
+      <span class="lg:hidden text-xs font-semibold text-brand-200">Kolkata</span>
+    </div>
+
+    <div class="mt-10 lg:mt-auto max-w-xl rise" style="--i:1">
+      <p class="text-sm font-semibold text-brand-200">Kolkata · 38 partner restaurants</p>
+      <h1 class="mt-3 text-[34px] sm:text-[46px] leading-[1.05] font-extrabold tracking-tight">Dining coupons that live online, not in a paper booklet.</h1>
+      <p class="mt-4 text-base sm:text-lg text-brand-100/90 max-w-[46ch]">Buy your membership here, show the coupon at the restaurant, and pay the discounted bill. No cash, ever.</p>
+    </div>
+
+    <!-- illustration: the membership pass and a coupon, built from the real components -->
+    <div class="hidden lg:block relative h-[300px] mt-10" aria-hidden="true" inert>
+      <div class="float-a absolute left-0 top-4 w-[360px]" id="art-pass"></div>
+      <ul class="float-b absolute left-[330px] top-24 w-[250px]" id="art-ticket"></ul>
+    </div>
+
+    <ul class="hidden lg:grid mt-auto pt-10 grid-cols-3 gap-6 text-sm text-brand-100/90">
+      <li><p class="text-2xl font-extrabold text-white tnum">38</p>partner restaurants</li>
+      <li><p class="text-2xl font-extrabold text-white tnum">₹4.1 L</p>saved by members this month</li>
+      <li><p class="text-2xl font-extrabold text-white tnum">₹0</p>paid in cash to staff</li>
+    </ul>
+  </section>
+
+  <!-- Form side -->
+  <section class="flex items-center justify-center px-5 sm:px-12 py-10 lg:py-12 bg-white">
+    <div class="w-full max-w-md rise" style="--i:2">
+
+      <form id="step-phone" novalidate>
+        <h2 class="text-2xl font-extrabold tracking-tight">Sign in or create an account</h2>
+        <p class="mt-1.5 text-ink-3">Your mobile number is your DinePass ID. We'll send a one-time code.</p>
+
+        <div id="ref-chip" class="mt-6 hidden items-center gap-3 p-3.5 rounded-2xl bg-mint-50 border border-mint-100">
+          <span class="w-10 h-10 rounded-xl bg-mint-600 text-white grid place-items-center text-xs font-bold" id="ref-initials">RD</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-semibold"><span id="ref-name">Rahul Das</span> referred you</p>
+            <p class="text-xs text-ink-3">Field partner · <span class="font-mono" id="ref-code">AGT-RD07</span> · gets credit after you pay online</p>
+          </div>
+        </div>
+
+        <label for="phone" class="block mt-6 text-sm font-semibold text-ink-2">Mobile number</label>
+        <div id="phone-wrap" class="mt-2 flex items-center h-14 rounded-2xl border border-line focus-within:border-brand-500 focus-within:shadow-focus transition">
+          <span class="pl-4 pr-3 text-[15px] font-semibold text-ink-2 border-r border-line h-6 flex items-center">+91</span>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98765 43210"
+                 class="flex-1 min-w-0 h-full px-3 bg-transparent outline-none text-[17px] font-semibold tracking-wide tnum placeholder:text-ink-4 placeholder:font-medium">
+        </div>
+        <p id="phone-err" class="hidden mt-2 text-[13px] text-rose-600 font-medium">Enter a 10-digit mobile number.</p>
+
+        <div id="ref-entry" class="mt-4">
+          <label for="ref" class="block text-sm font-semibold text-ink-2">Field partner code <span class="font-normal text-ink-4">(optional)</span></label>
+          <input id="ref" placeholder="e.g. AGT-RD07" class="mt-2 w-full h-12 px-4 rounded-xl border border-line focus:border-brand-500 focus:shadow-focus outline-none font-mono uppercase text-sm placeholder:normal-case placeholder:font-sans">
+        </div>
+
+        <button class="press mt-6 w-full h-14 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-[15px] flex items-center justify-center gap-2">
+          Send code <span data-icon="arrowRight" data-cls="w-4 h-4"></span>
+        </button>
+        <p class="mt-4 text-center text-xs text-ink-4">By continuing you agree to the Terms and Privacy Policy.</p>
+      </form>
+
+      <form id="step-otp" class="hidden" novalidate>
+        <button type="button" id="back" class="press -ml-2 mb-4 inline-flex items-center gap-1 text-sm font-semibold text-ink-3 hover:text-ink px-2 py-1">
+          <span data-icon="chevronLeft" data-cls="w-4 h-4"></span> Change number
+        </button>
+        <h2 class="text-2xl font-extrabold tracking-tight">Enter the 6-digit code</h2>
+        <p class="mt-1.5 text-ink-3">Sent by SMS to <b class="text-ink tnum" id="otp-to">+91 98765 43210</b></p>
+        <fieldset class="mt-7">
+          <legend class="sr-only">One-time code</legend>
+          <div id="otp" class="grid grid-cols-6 gap-2 sm:gap-3">
+            <input aria-label="Digit 1" class="otp-box h-14 sm:h-16 rounded-2xl border border-line text-center text-2xl font-bold outline-none tnum" inputmode="numeric" maxlength="1" autocomplete="one-time-code">
+            <input aria-label="Digit 2" class="otp-box h-14 sm:h-16 rounded-2xl border border-line text-center text-2xl font-bold outline-none tnum" inputmode="numeric" maxlength="1">
+            <input aria-label="Digit 3" class="otp-box h-14 sm:h-16 rounded-2xl border border-line text-center text-2xl font-bold outline-none tnum" inputmode="numeric" maxlength="1">
+            <input aria-label="Digit 4" class="otp-box h-14 sm:h-16 rounded-2xl border border-line text-center text-2xl font-bold outline-none tnum" inputmode="numeric" maxlength="1">
+            <input aria-label="Digit 5" class="otp-box h-14 sm:h-16 rounded-2xl border border-line text-center text-2xl font-bold outline-none tnum" inputmode="numeric" maxlength="1">
+            <input aria-label="Digit 6" class="otp-box h-14 sm:h-16 rounded-2xl border border-line text-center text-2xl font-bold outline-none tnum" inputmode="numeric" maxlength="1">
+          </div>
+        </fieldset>
+        <p class="mt-3 text-[13px] text-ink-3">Prototype: any 6 digits work.</p>
+        <button id="verify" class="press mt-6 w-full h-14 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-[15px] flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none" disabled>Verify and continue</button>
+        <p class="mt-4 text-center text-sm text-ink-3">Didn't get it? <button type="button" id="resend" class="font-semibold text-ink-4" disabled>Resend in <span class="tnum" id="timer">30</span>s</button></p>
+      </form>
+
+      <p class="mt-10 pt-6 border-t border-line text-sm text-ink-3">Looking around the prototype? <button id="demo" class="font-semibold text-brand-600 hover:underline">Open a demo account with history</button></p>
+    </div>
+  </section>
+</div>
+
+<script>
+  const demo = { name: 'Ananya Roy', phone: '98765 43210', membership: { plan: 'gold', id: 'MB-55184', end: new Date(Date.now() + 300 * 864e5).toISOString() } };
+  document.getElementById('art-pass').innerHTML = DP.pass(demo);
+  document.getElementById('art-ticket').innerHTML = DP.ticket({ o: DP.offer('OF-401'), r: DP.restaurant('BIR-KOL-008'), count: 4 });
+  const params = new URLSearchParams(location.search);
+  const s = DP.load();
+  let ref = null;
+
+  function applyRef(code) {
+    const a = DP.agents.find((x) => x.code.toLowerCase() === String(code || '').trim().toLowerCase());
+    const chip = document.getElementById('ref-chip');
+    if (!a) { chip.classList.add('hidden'); chip.classList.remove('flex'); ref = null; return false; }
+    ref = { code: a.code, name: a.name };
+    document.getElementById('ref-name').textContent = a.name;
+    document.getElementById('ref-code').textContent = a.code;
+    document.getElementById('ref-initials').textContent = a.name.split(' ').map((w) => w[0]).join('');
+    chip.classList.remove('hidden'); chip.classList.add('flex');
+    document.getElementById('ref-entry').classList.add('hidden');
+    return true;
+  }
+  applyRef(params.get('ref') || (s.ref && s.ref.code));
+  document.getElementById('ref').addEventListener('input', (e) => { if (e.target.value.length >= 8) applyRef(e.target.value); });
+
+  const phone = document.getElementById('phone');
+  phone.addEventListener('input', () => {
+    const d = phone.value.replace(/\D/g, '').slice(0, 10);
+    phone.value = d.length > 5 ? d.slice(0, 5) + ' ' + d.slice(5) : d;
+    document.getElementById('phone-err').classList.add('hidden');
+  });
+
+  let timerId;
+  document.getElementById('step-phone').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (phone.value.replace(/\D/g, '').length !== 10) {
+      document.getElementById('phone-err').classList.remove('hidden');
+      const w = document.getElementById('phone-wrap'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake');
+      return;
+    }
+    document.getElementById('otp-to').textContent = '+91 ' + phone.value;
+    document.getElementById('step-phone').classList.add('hidden');
+    const f = document.getElementById('step-otp'); f.classList.remove('hidden'); f.classList.add('rise');
+    boxes[0].focus();
+    let t = 30; const btn = document.getElementById('resend'); btn.disabled = true;
+    clearInterval(timerId);
+    timerId = setInterval(() => {
+      t--; document.getElementById('timer').textContent = t;
+      if (t <= 0) { clearInterval(timerId); btn.disabled = false; btn.className = 'font-semibold text-brand-600'; btn.textContent = 'Resend code'; }
+    }, 1000);
+    DP.toast('Code sent to +91 ' + phone.value);
+  });
+  document.getElementById('back').addEventListener('click', () => {
+    document.getElementById('step-otp').classList.add('hidden');
+    document.getElementById('step-phone').classList.remove('hidden');
+  });
+  document.getElementById('resend').addEventListener('click', () => DP.toast('New code sent'));
+
+  const boxes = [...document.querySelectorAll('#otp input')];
+  const verifyBtn = document.getElementById('verify');
+  const sync = () => { boxes.forEach((b) => b.classList.toggle('filled', !!b.value)); verifyBtn.disabled = boxes.some((b) => !b.value); };
+  boxes.forEach((b, i) => {
+    b.addEventListener('input', () => { b.value = b.value.replace(/\D/g, '').slice(-1); if (b.value && boxes[i + 1]) boxes[i + 1].focus(); sync(); });
+    b.addEventListener('keydown', (e) => { if (e.key === 'Backspace' && !b.value && boxes[i - 1]) boxes[i - 1].focus(); });
+    b.addEventListener('paste', (e) => {
+      const t = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+      if (!t) return; e.preventDefault();
+      t.split('').forEach((c, k) => boxes[k] && (boxes[k].value = c));
+      boxes[Math.min(t.length, 5)].focus(); sync();
+    });
+  });
+
+  document.getElementById('step-otp').addEventListener('submit', (e) => {
+    e.preventDefault();
+    verifyBtn.innerHTML = '<span class="w-5 h-5 rounded-full border-2 border-white/40 border-t-white spin"></span>';
+    setTimeout(() => {
+      const st = DP.load(); const num = phone.value;
+      if ((st.phone === num || st.lastPhone === num) && st.membership) { st.phone = num; DP.save(st); location.href = 'wallet.html'; return; }
+      DP.save({ phone: num, ref: ref || st.ref || null, payments: [] });
+      location.href = 'plans.html';
+    }, 700);
+  });
+  document.getElementById('demo').addEventListener('click', () => { DP.seedDemo(); location.href = 'wallet.html'; });
+</script>
+</body>
+</html>
