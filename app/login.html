@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DinePass: buy coupons, eat out, pay half</title>
+<title>DinePass: buy coupons, eat, stay, fly, pay less</title>
 <meta name="theme-color" content="#FF5A1F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,19 +23,20 @@
   <section class="c-hero px-5 sm:px-10 lg:px-14 pt-5 pb-12 lg:py-10 flex flex-col">
     <div class="flex items-center justify-between">
       <a href="../index.html" class="flex items-center gap-2 font-semibold text-[22px] min-h-[44px]"><span class="bg-white rounded-[11px] p-0.5"><span data-logo data-cls="w-8 h-8 block"></span></span> DinePass</a>
-      <span class="inline-flex items-center gap-1 text-[16px] font-medium text-white/90"><span data-icon="mapPin" data-cls="w-[18px] h-[18px]"></span> Kolkata</span>
+      <span class="inline-flex items-center gap-1 text-[16px] font-medium text-white/90"><span data-icon="mapPin" data-cls="w-[18px] h-[18px]"></span> India</span>
     </div>
 
-    <div class="my-auto pt-9 pb-6 lg:py-12">
+    <div class="my-auto pt-9 pb-12 sm:pb-6 lg:py-12">
       <div class="hero-coupon">
+        <span class="hero-plate ph-box z-[2] -bottom-9 -right-2 sm:bottom-auto sm:-top-24 sm:-right-10 !w-[100px] !h-[100px] sm:!w-[190px] sm:!h-[190px]" id="hero-plate" aria-hidden="true"></span>
         <div class="hc-main">
-          <h1 class="text-[44px] sm:text-[60px] lg:text-[66px] leading-[.92] font-extrabold">Buy coupons.<br>Eat out.<br>Pay half.</h1>
-          <p class="mt-4 text-[17px] text-[#55515A] max-w-[32ch] leading-snug">30 coupons for ₹999, good at 38 restaurants across Kolkata.</p>
+          <h1 class="text-[44px] sm:text-[60px] lg:text-[66px] leading-[.92] font-extrabold">Buy coupons.<br>Eat, stay, fly.<br>Pay less.</h1>
+          <p class="mt-4 text-[17px] text-[#55515A] max-w-[32ch] leading-snug">30 coupons for ₹999 at restaurants, hotels, airport lounges, flights and cabs across India.</p>
         </div>
-        <div class="hc-stub">
+        <div class="hc-stub !pr-[112px] sm:!pr-6">
           <span class="hc-notch n1"></span><span class="hc-notch n2"></span>
-          <p class="text-[46px] sm:text-[54px] leading-[.9] font-extrabold">50% off</p>
-          <p class="text-[18px] font-semibold sm:mt-2">on <span id="rot">biryani <span class="emoji">🍛</span></span></p>
+          <p class="text-[17px] font-semibold">Up to</p><p class="text-[46px] sm:text-[54px] leading-[.9] font-extrabold">50% off</p>
+          <p class="text-[18px] font-semibold sm:mt-2">on <span id="rot">food <span class="emoji">🍛</span></span></p>
         </div>
       </div>
     </div>
@@ -114,7 +115,7 @@
   let ref = null;
 
   /* rotating dish in the tagline */
-  const W = ['biryani <span class="emoji">🍛</span>', 'momos <span class="emoji">🥟</span>', 'galouti <span class="emoji">🍖</span>', 'ilish thali <span class="emoji">🐟</span>', 'cold brew <span class="emoji">☕</span>'];
+  const W = ['food <span class="emoji">🍛</span>', 'hotel stays <span class="emoji">🏨</span>', 'lounge access <span class="emoji">🛋️</span>', 'flights <span class="emoji">✈️</span>', 'airport cabs <span class="emoji">🚕</span>'];
   const rot = document.getElementById('rot'); let wi = 0;
   /* one pass through the dishes, then it rests; any tap or key press stops it early */
   let rotId = null;
@@ -129,6 +130,8 @@
       requestAnimationFrame(() => requestAnimationFrame(() => rot.classList.remove('swap-in')));
     }, 320);
   }, 2400);
+
+  document.getElementById('hero-plate').innerHTML = DP.imgTag(DP.photoId['BIR-KOL-008'], { w: 400 });
 
   /* one real saving from today, stated once */
   const r0 = DP.redemptions[0];
@@ -209,7 +212,7 @@
       const st = DP.load(); const num = phone.value;
       if ((st.phone === num || st.lastPhone === num) && st.membership) { st.phone = num; DP.save(st); location.href = 'wallet.html'; return; }
       DP.save({ phone: num, ref: ref || st.ref || null, payments: [] });
-      location.href = 'plans.html';
+      location.href = 'wallet.html';
     }, 700);
   });
   document.getElementById('demo').addEventListener('click', () => { DP.seedDemo(); location.href = 'wallet.html'; });

@@ -19,18 +19,21 @@
 <main class="mx-auto max-w-6xl px-4 sm:px-6 pt-4 sm:pt-8">
 
   <!-- Hero -->
-  <section class="c-hero rounded-[20px] px-5 sm:px-10 py-7 sm:py-10">
+  <section class="c-hero rounded-[20px] overflow-hidden grid grid-cols-1 md:grid-cols-[1.25fr_1fr]">
+    <div class="ph-box order-first md:order-last h-44 md:h-auto" id="plans-photo"></div>
+    <div class="px-5 sm:px-10 py-7 sm:py-10">
     <p class="text-[16px] font-medium text-white/90" id="kicker">One payment, a year of discounts</p>
-    <h1 class="mt-2 text-[38px] sm:text-[56px] leading-[.95] font-extrabold max-w-[16ch]">Pay <span class="tnum" id="h-price">₹999</span>. Save <span class="tnum" id="h-worth">₹5,400</span> or more on eating out.</h1>
-    <p class="mt-4 text-[17px] sm:text-[18px] text-white/90 max-w-[46ch] leading-snug">Buy a pass, your coupons arrive at once, and every partner restaurant in Kolkata takes them.</p>
-    <p class="mt-4 inline-flex flex-wrap gap-x-5 gap-y-1 text-[16px] font-medium"><span id="per-day"></span><span>Kolkata members saved ₹4.1 lakh last month</span></p>
+    <h1 class="mt-2 text-[38px] sm:text-[56px] leading-[.95] font-extrabold max-w-[16ch]">Pay <span class="tnum" id="h-price">₹999</span>. Save <span class="tnum" id="h-worth">₹5,400</span> or more on food, stays and travel.</h1>
+    <p class="mt-4 text-[17px] sm:text-[18px] text-white/90 max-w-[46ch] leading-snug">Buy a pass and your coupons arrive at once. Use them at restaurants, hotels, airport lounges, flights and airport cabs across India.</p>
+    <p class="mt-4 inline-flex flex-wrap gap-x-5 gap-y-1 text-[16px] font-medium"><span id="per-day"></span><span>Members saved ₹4.1 lakh last month</span></p>
     <p id="ref-note" class="hidden mt-5 w-fit py-2 px-3.5 rounded-lg bg-black/20 text-[15px]"><span>Invited by <b id="ref-agent">Rahul Das</b>. Pay here, never in cash. They're credited automatically.</span></p>
+    </div>
   </section>
 
   <section class="mt-8 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
     <div class="min-w-0">
       <h2 class="c-h2">Choose your pass</h2>
-      <p class="c-sub mt-0.5">All passes work at every partner restaurant</p>
+      <p class="c-sub mt-0.5">All passes work at every DinePass partner</p>
       <div id="plans" class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2" role="group" aria-label="Choose a pass"></div>
 
       <!-- How it works -->
@@ -49,7 +52,7 @@
       <h2 class="c-h2 mt-12">How it works</h2>
       <ol class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
         <li class="c-card p-5 flex sm:block items-center gap-4"><span class="w-14 h-14 shrink-0 rounded-2xl bg-[#FFF1E6] grid place-items-center text-3xl emoji" aria-hidden="true">💳</span><div class="sm:mt-4"><p class="text-[14px] font-semibold text-brand-700">Step 1</p><p class="font-semibold text-[17px]">Buy your pass</p><p class="text-[14px] text-ink-3">Pay by UPI or card. Coupons land in your account instantly.</p></div></li>
-        <li class="c-card p-5 flex sm:block items-center gap-4"><span class="w-14 h-14 shrink-0 rounded-2xl bg-[#EEF2FF] grid place-items-center text-3xl emoji" aria-hidden="true">📱</span><div class="sm:mt-4"><p class="text-[14px] font-semibold text-brand-700">Step 2</p><p class="font-semibold text-[17px]">Eat, then scan</p><p class="text-[14px] text-ink-3">Scan the QR at the restaurant counter and pick a coupon.</p></div></li>
+        <li class="c-card p-5 flex sm:block items-center gap-4"><span class="w-14 h-14 shrink-0 rounded-2xl bg-[#EEF2FF] grid place-items-center text-3xl emoji" aria-hidden="true">📱</span><div class="sm:mt-4"><p class="text-[14px] font-semibold text-brand-700">Step 2</p><p class="font-semibold text-[17px]">Visit, then scan</p><p class="text-[14px] text-ink-3">Scan the DinePass QR at the counter or front desk and pick a coupon.</p></div></li>
         <li class="c-card p-5 flex sm:block items-center gap-4"><span class="w-14 h-14 shrink-0 rounded-2xl bg-[#E8F7EF] grid place-items-center text-3xl emoji" aria-hidden="true">🤑</span><div class="sm:mt-4"><p class="text-[14px] font-semibold text-brand-700">Step 3</p><p class="font-semibold text-[17px]">Pay the lower bill</p><p class="text-[14px] text-ink-3">The discount comes off first. You pay the rest in the app.</p></div></li>
       </ol>
 
@@ -60,7 +63,7 @@
       <div class="mt-4 c-card divide-y divide-[#F0F0F3] overflow-hidden">
         <details class="c-faq"><summary>Can I pay the field partner in cash?<span class="chev" data-icon="chevronDown"></span></summary><p>No. Every payment happens here, by UPI or card. Your field partner gets credit automatically when you pay online, so never hand cash to anyone.</p></details>
         <details class="c-faq"><summary>When do I get my coupons?<span class="chev" data-icon="chevronDown"></span></summary><p>The second your payment goes through. They show up on your Home screen, ready to use.</p></details>
-        <details class="c-faq"><summary>How do I use a coupon?<span class="chev" data-icon="chevronDown"></span></summary><p>At the restaurant, open DinePass, tap Scan &amp; Pay and scan the QR at the counter. Pick a coupon, enter the bill, and pay the discounted amount.</p></details>
+        <details class="c-faq"><summary>How do I use a coupon?<span class="chev" data-icon="chevronDown"></span></summary><p>At the restaurant, hotel desk, lounge or cab counter, open DinePass, tap Scan &amp; Pay and scan the QR. Pick a coupon, enter the bill, and pay the discounted amount.</p></details>
         <details class="c-faq"><summary>What if I change my mind?<span class="chev" data-icon="chevronDown"></span></summary><p>If you haven't used any coupon, you get a full refund within 7 days of buying.</p></details>
       </div>
     </div>
@@ -101,26 +104,29 @@
     <svg class="check-circle relative w-24 h-24" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#0B8F50"/><path class="check-path" d="M30 49l12 12 24-25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </div>
   <h2 class="mt-8 text-[34px] font-extrabold">You're a member</h2>
-  <p class="mt-2 text-[17px] text-ink-3"><span id="done-count">30</span> coupons are in your account. Go eat.</p>
+  <p class="mt-2 text-[17px] text-ink-3"><span id="done-count">30</span> coupons are in your account. Enjoy.</p>
   <p class="mt-2 text-[13px] text-ink-3" id="done-ref"></p>
 </div>
 
 <script>
   const s = DP.guard();
   if (s) {
-    DP.header('plans', s.membership ? { back: 'wallet.html', title: 'Renew or upgrade' } : { back: 'login.html', title: 'Get DinePass' });
+    DP.header('plans', s.membership ? { back: 'wallet.html', title: 'Renew or upgrade' } : { back: 'wallet.html', title: 'Get DinePass' });
     DP.footer();
     if (s.membership) document.getElementById('kicker').textContent = 'Renew or upgrade your pass';
     if (s.ref) { const n = document.getElementById('ref-note'); n.classList.remove('hidden'); n.classList.add('flex'); document.getElementById('ref-agent').textContent = s.ref.name; }
 
     /* sample value of a coupon: the average discount members get across live offers */
     const live = DP.offers.filter((o) => o.active);
-    const avgValue = Math.round(live.reduce((a, o) => a + (o.type === 'flat' ? o.value : o.cap), 0) / live.length / 10) * 10;
+    /* a typical coupon's value: the median offer, so a few big hotel and flight offers don't inflate it */
+    const vals = live.map((o) => (o.type === 'flat' ? o.value : o.cap)).sort((a, b) => a - b);
+    const avgValue = Math.round(vals[Math.floor(vals.length / 2)] / 10) * 10;
     const worth = (p) => p.coupons * avgValue;
     const MEDAL = { silver: '🥈', gold: '🥇', family: '👨‍👩‍👧' };
     let pick = DP.plans.find((p) => p.popular).id;
 
     const gold = DP.plans.find((p) => p.popular);
+    document.getElementById('plans-photo').innerHTML = DP.imgTag(DP.PHOTO.dining, { w: 800, alt: 'Friends sharing a meal' });
     document.getElementById('h-price').textContent = DP.inr(gold.price);
     document.getElementById('per-day').textContent = `Under ₹${Math.ceil(gold.price / (gold.months * 30.4))} a day, less than one cutting chai`;
     document.getElementById('h-worth').textContent = DP.inr(Math.floor(worth(gold) / 100) * 100);
@@ -153,7 +159,7 @@
     }
     draw();
 
-    document.getElementById('partners').innerHTML = DP.restaurants.filter((r) => r.status === 'live').map((r) => `<li class="w-[250px]">${DP.restCard(r, { href: '#' })}</li>`).join('');
+    document.getElementById('partners').innerHTML = DP.livePartners('All India').map((r) => `<li class="w-[250px]">${DP.restCard(r, { href: '#' })}</li>`).join('');
     document.querySelectorAll('#partners a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); DP.toast('Buy a pass to use coupons here'); }));
 
     document.querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click', () => {

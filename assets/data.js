@@ -10,7 +10,17 @@ DP.restaurants = [
   { id: 'TAN-KOL-019', name: 'Tandoor Tales', area: 'Ballygunge', cuisine: 'Tandoor · Punjabi', initials: 'TT', tone: '#C2410C', kyc: 'pending', bank: 'Pending', status: 'onboarding', redemptions: 0, payout: 0, hold: false },
   { id: 'DOS-KOL-027', name: 'Dosa Street', area: 'Lake Market', cuisine: 'South Indian', initials: 'DS', tone: '#A16207', kyc: 'verified', bank: 'Canara ••5531', status: 'live', redemptions: 143, payout: 28950, hold: false },
   { id: 'CHI-KOL-033', name: 'Chimney & Co.', area: 'Tangra', cuisine: 'Indo-Chinese', initials: 'CC', tone: '#9F1239', kyc: 'review', bank: 'PNB ••6610', status: 'paused', redemptions: 64, payout: 15200, hold: false },
+  /* Beyond dining: hotels, airport lounges, flights and airport cabs across India. cat and city are read by the customer app. */
+  { id: 'MRG-GOA-101', cat: 'stays', city: 'Goa', name: 'The Marigold Residency', area: 'Candolim, Goa', cuisine: 'Beach resort · Pool · Breakfast', initials: 'MR', tone: '#0F766E', kyc: 'verified', bank: 'HDFC ••5120', status: 'live', redemptions: 96, payout: 212400, hold: false },
+  { id: 'LTS-DEL-102', cat: 'stays', city: 'Delhi NCR', name: 'Lotus Grand', area: 'Aerocity, New Delhi', cuisine: 'Business hotel · Near the airport', initials: 'LG', tone: '#7C2D12', kyc: 'verified', bank: 'ICICI ••8841', status: 'live', redemptions: 74, payout: 168900, hold: false },
+  { id: 'SKY-CCU-201', cat: 'lounge', city: 'Kolkata', name: 'Sky Lounge', area: 'Kolkata Airport (CCU), domestic', cuisine: 'Airport lounge · Buffet · Wi-Fi', initials: 'SL', tone: '#1E3A8A', kyc: 'verified', bank: 'Axis ••3307', status: 'live', redemptions: 233, payout: 186400, hold: false },
+  { id: 'HRZ-DEL-202', cat: 'lounge', city: 'Delhi NCR', name: 'Horizon Lounge', area: 'Delhi Airport (DEL), Terminal 3', cuisine: 'Airport lounge · Showers · Bar', initials: 'HL', tone: '#334155', kyc: 'verified', bank: 'SBI ••2290', status: 'live', redemptions: 188, payout: 150400, hold: false },
+  { id: 'CST-BOM-203', cat: 'lounge', city: 'Mumbai', name: 'Coast Lounge', area: 'Mumbai Airport (BOM), Terminal 2', cuisine: 'Airport lounge · Buffet · Quiet zone', initials: 'CL', tone: '#155E75', kyc: 'verified', bank: 'Kotak ••6612', status: 'live', redemptions: 141, payout: 112800, hold: false },
+  { id: 'FLY-IND-301', cat: 'flights', city: 'All India', name: 'FlyNow', area: 'Online, flights from every Indian airport', cuisine: 'Flight bookings · Domestic and international', initials: 'FN', tone: '#1D4ED8', kyc: 'verified', bank: 'HDFC ••0045', status: 'live', redemptions: 312, payout: 1420000, hold: false },
+  { id: 'CRD-CCU-401', cat: 'cabs', city: 'Kolkata', name: 'CityRide Airport Cabs', area: 'Kolkata Airport (CCU)', cuisine: 'Airport pickups and drops', initials: 'CR', tone: '#3F6212', kyc: 'verified', bank: 'Canara ••7731', status: 'live', redemptions: 402, payout: 96500, hold: false },
+  { id: 'CRD-BLR-402', cat: 'cabs', city: 'Bengaluru', name: 'CityRide Airport Cabs', area: 'Bengaluru Airport (BLR)', cuisine: 'Airport pickups and drops', initials: 'CR', tone: '#3F6212', kyc: 'verified', bank: 'Canara ••7740', status: 'live', redemptions: 268, payout: 71200, hold: false },
 ];
+DP.restaurants.forEach((r) => { r.cat = r.cat || 'dining'; r.city = r.city || 'Kolkata'; });
 
 /* Offer rules (admin "Coupon management"). One coupon in a member's wallet = one use of an offer. */
 DP.offers = [
@@ -22,6 +32,16 @@ DP.offers = [
   { id: 'OF-402', restaurantId: 'BIR-KOL-008', title: 'Flat ₹150 off on ₹800+', type: 'flat', value: 150, cap: 150, minBill: 800, perMember: 1, dailyCap: 60, validity: '31 Mar 2027', active: true },
   { id: 'OF-501', restaurantId: 'MOM-KOL-040', title: 'Free steamed momo plate on ₹500+', type: 'flat', value: 160, cap: 160, minBill: 500, perMember: 1, dailyCap: 50, validity: '31 Dec 2026', active: true },
   { id: 'OF-701', restaurantId: 'DOS-KOL-027', title: '30% off family dosa combo', type: 'percent', value: 30, cap: 180, minBill: 0, perMember: 1, dailyCap: 40, validity: '30 Apr 2027', active: false },
+  { id: 'OF-801', restaurantId: 'MRG-GOA-101', title: '20% off your room bill', type: 'percent', value: 20, cap: 2500, minBill: 0, perMember: 1, dailyCap: 10, validity: '31 May 2027', active: true },
+  { id: 'OF-802', restaurantId: 'MRG-GOA-101', title: 'Flat ₹1,500 off a 2-night stay', type: 'flat', value: 1500, cap: 1500, minBill: 8000, perMember: 1, dailyCap: 10, validity: '31 May 2027', active: true },
+  { id: 'OF-811', restaurantId: 'LTS-DEL-102', title: '15% off room nights', type: 'percent', value: 15, cap: 2000, minBill: 0, perMember: 2, dailyCap: 15, validity: '31 Mar 2027', active: true },
+  { id: 'OF-901', restaurantId: 'SKY-CCU-201', title: 'Flat ₹1,000 off lounge entry', type: 'flat', value: 1000, cap: 1000, minBill: 1500, perMember: 2, dailyCap: 60, validity: '30 Jun 2027', active: true },
+  { id: 'OF-911', restaurantId: 'HRZ-DEL-202', title: 'Buy 1 get 1 lounge entry', type: 'bogo', value: 100, cap: 1800, minBill: 0, perMember: 1, dailyCap: 40, validity: '30 Jun 2027', active: true },
+  { id: 'OF-921', restaurantId: 'CST-BOM-203', title: 'Flat ₹1,000 off lounge entry', type: 'flat', value: 1000, cap: 1000, minBill: 1500, perMember: 2, dailyCap: 50, validity: '30 Jun 2027', active: true },
+  { id: 'OF-951', restaurantId: 'FLY-IND-301', title: 'Flat ₹750 off domestic flights', type: 'flat', value: 750, cap: 750, minBill: 4000, perMember: 2, dailyCap: 200, validity: '31 Mar 2027', active: true },
+  { id: 'OF-952', restaurantId: 'FLY-IND-301', title: '10% off international flights', type: 'percent', value: 10, cap: 3000, minBill: 0, perMember: 1, dailyCap: 100, validity: '31 Mar 2027', active: true },
+  { id: 'OF-981', restaurantId: 'CRD-CCU-401', title: 'Flat ₹200 off airport rides', type: 'flat', value: 200, cap: 200, minBill: 500, perMember: 3, dailyCap: 120, validity: '31 Mar 2027', active: true },
+  { id: 'OF-982', restaurantId: 'CRD-BLR-402', title: 'Flat ₹200 off airport rides', type: 'flat', value: 200, cap: 200, minBill: 500, perMember: 3, dailyCap: 120, validity: '31 Mar 2027', active: true },
 ];
 
 DP.plans = [

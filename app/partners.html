@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Restaurants | DinePass</title>
+<title>Explore | DinePass</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
@@ -17,17 +17,17 @@
 </head>
 <body class="c-app" data-need="session">
 <main class="mx-auto max-w-6xl px-4 sm:px-6 pt-5 sm:pt-8">
-  <div class="rise">
-    <h1 class="text-[26px] sm:text-[34px] leading-tight font-bold tracking-tight" id="title">Restaurants with DinePass offers</h1>
-    <p class="c-sub mt-0.5"><span id="n-live"></span> places in Kolkata take DinePass coupons</p>
+  <div>
+    <h1 class="text-[26px] sm:text-[34px] leading-tight font-bold tracking-tight" id="title">Explore DinePass partners</h1>
+    <p class="c-sub mt-0.5" id="sub"></p>
   </div>
 
-  <section class="mt-6" aria-label="Cuisines">
+  <section class="mt-6" aria-label="Kinds of places">
     <ul id="cats" class="flex gap-3 sm:gap-5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1"></ul>
   </section>
 
   <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-    <div class="c-tabs" role="group" aria-label="Sort restaurants">
+    <div class="c-tabs" role="group" aria-label="Sort partners">
       <button type="button" data-sort="near" aria-pressed="true">Nearest</button>
       <button type="button" data-sort="rating" aria-pressed="false">Top rated</button>
       <button type="button" data-sort="deal" aria-pressed="false">Biggest deal</button>
@@ -35,15 +35,16 @@
     <p class="text-[15px] text-ink-3" id="count" aria-live="polite"></p>
   </div>
 
-  <div class="mt-3 flex flex-wrap items-center gap-2" id="filters" role="group" aria-label="Filters">
-    <button class="c-chip press" aria-pressed="false" data-f="veg"><span id="veg-mark"></span> Pure veg</button>
+  <div class="chip-rail mt-3" id="filter-wrap"><button type="button" class="arrow prev" aria-label="Scroll filters left" hidden></button>
+  <div class="rail -mx-4 px-4 sm:mx-0 sm:px-0" id="filters" role="group" aria-label="Filters">
+    <button class="c-chip press" aria-pressed="false" data-f="saved"><span data-icon="heart" data-cls="w-4 h-4"></span> Saved</button>
+    <button class="c-chip press" aria-pressed="false" data-f="veg" data-dining><span id="veg-mark"></span> Pure veg</button>
     <button class="c-chip press" aria-pressed="false" data-f="open">Open now</button>
     <button class="c-chip press" aria-pressed="false" data-f="mine">With my coupons</button>
     <button class="c-chip press" aria-pressed="false" data-f="50">50% off</button>
     <button class="c-chip press" aria-pressed="false" data-f="rating">Rated 4.4 and up</button>
-    <button class="c-chip press" aria-pressed="false" data-f="budget">Under ₹700 for two</button>
-    <button class="c-chip press hidden" data-clear>Clear search <span data-icon="x" data-cls="w-4 h-4"></span></button>
-  </div>
+    <button class="c-chip press hidden" data-clear>Clear <span data-icon="x" data-cls="w-4 h-4"></span></button>
+  </div><button type="button" class="arrow next" aria-label="Scroll filters right" hidden></button></div>
 
   <ul id="list" class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></ul>
 </main>
@@ -51,47 +52,62 @@
   const s = DP.guard();
   if (s) {
     DP.header('explore', { search: true }); DP.footer();
-    const live = DP.restaurants.filter((r) => r.status === 'live');
-    document.getElementById('n-live').textContent = live.length;
+    const city = DP.city();
+    const live = DP.livePartners();
     const params = new URLSearchParams(location.search);
     let term = (params.get('q') || '').trim();
+    let cat = DP.VERTICALS.some((v) => v.id === params.get('cat')) ? params.get('cat') : '';
     const inputs = [...document.querySelectorAll('.c-top input[name="q"]')];
     inputs.forEach((i) => { i.value = term; i.addEventListener('input', () => { term = i.value.trim(); inputs.forEach((x) => x !== i && (x.value = i.value)); render(); }); });
     document.querySelectorAll('.c-top form').forEach((f) => f.addEventListener('submit', (e) => { e.preventDefault(); render(); }));
 
-    document.getElementById('cats').innerHTML = DP.cats.slice(0, 7).map((c) => `<li><button type="button" data-cat="${c.q}" class="c-cat" aria-pressed="false"><span class="bubble emoji" style="--bg:${c.bg}" aria-hidden="true">${c.e}</span>${c.label}</button></li>`).join('');
-    document.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => { term = term === b.dataset.cat ? '' : b.dataset.cat; inputs.forEach((i) => (i.value = term)); render(); }));
+    document.getElementById('cats').innerHTML = DP.cats.map((c, i) => `<li><button type="button" data-c="${i}" class="c-cat" aria-pressed="false">${DP.img(c.p, { w: 160, cls: 'bubble' })}${c.label}</button></li>`).join('');
+    document.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => {
+      const c = DP.cats[b.dataset.c];
+      if (c.cat) { cat = cat === c.cat ? '' : c.cat; term = ''; } else { term = term === c.q ? '' : c.q; cat = 'dining'; }
+      inputs.forEach((i) => (i.value = term)); render();
+    }));
 
     const on = new Set();
     let sort = 'near';
     document.getElementById('veg-mark').innerHTML = DP.vegMark('veg');
     const bestDeal = (r) => Math.max(0, ...DP.offers.filter((o) => o.active && o.restaurantId === r.id).map((o) => (o.type === 'flat' ? o.value : o.cap)));
+    const kindLabel = () => (cat ? DP.VERTICALS.find((v) => v.id === cat).label.toLowerCase() : 'partners');
     function render() {
       const t = term.toLowerCase();
-      document.getElementById('title').textContent = t ? `“${term}” near you` : 'Restaurants with DinePass offers';
-      document.querySelector('[data-clear]').classList.toggle('hidden', !t);
-      document.querySelectorAll('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat.toLowerCase() === t));
+      const where = city === 'All India' ? 'across India' : `in ${city}`;
+      document.getElementById('title').textContent = t ? `“${term}” ${where}` : cat ? `${DP.VERTICALS.find((v) => v.id === cat).label} ${where}` : `Explore DinePass partners`;
+      document.getElementById('sub').textContent = `Restaurants, hotels, airport lounges, flights and cabs ${where}. Change the city from the top bar.`;
+      document.querySelector('[data-clear]').classList.toggle('hidden', !t && !cat);
+      document.querySelectorAll('[data-c]').forEach((b) => { const c = DP.cats[b.dataset.c]; b.setAttribute('aria-pressed', c.cat ? c.cat === cat && !t : c.q.toLowerCase() === t); });
+      document.querySelector('[data-dining]').classList.toggle('hidden', !!cat && cat !== 'dining');
+      if (cat && cat !== 'dining') { on.delete('veg'); document.querySelector('[data-f="veg"]').setAttribute('aria-pressed', 'false'); }
       const rows = live.map((r) => ({ r, mine: (s.coupons || []).filter((c) => c.status === 'available' && c.restaurantId === r.id).length }))
         .filter(({ r, mine }) => {
           const lk = DP.lk(r);
           const offers = DP.offers.filter((o) => o.active && o.restaurantId === r.id);
-          if (t && !(r.name + ' ' + r.area + ' ' + r.cuisine).toLowerCase().includes(t)) return false;
+          if (cat && r.cat !== cat) return false;
+          if (t && !(r.name + ' ' + r.area + ' ' + r.cuisine + ' ' + DP.vert(r).label).toLowerCase().includes(t)) return false;
           if (on.has('mine') && !mine) return false;
           if (on.has('50') && !offers.some((o) => o.type === 'percent' && o.value >= 50)) return false;
           if (on.has('rating') && lk.rating < 4.4) return false;
-          if (on.has('budget') && lk.forTwo >= 700) return false;
           if (on.has('veg') && lk.veg !== 'veg') return false;
+          if (on.has('saved') && !DP.isSaved(r.id)) return false;
           if (on.has('open') && !DP.openState(r).open) return false;
           return true;
         })
-        .sort((a, b) => sort === 'rating' ? DP.lk(b.r).rating - DP.lk(a.r).rating : sort === 'deal' ? bestDeal(b.r) - bestDeal(a.r) : DP.lk(a.r).km - DP.lk(b.r).km);
-      document.getElementById('count').textContent = `${rows.length} of ${live.length} restaurants`;
-      document.getElementById('list').innerHTML = rows.map(({ r, mine }, i) => `<li>${DP.restCard(r, { mine: s.membership ? mine : 0, href: s.membership ? 'redeem.html?r=' + r.id : 'plans.html' })}</li>`).join('')
-        || `<li class="sm:col-span-2 lg:col-span-3 c-card p-10 text-center"><p class="text-4xl emoji" aria-hidden="true">🔍</p><p class="mt-3 font-semibold">No restaurants match</p><p class="mt-1 text-[15px] text-ink-3">Try another dish, or turn a filter off.</p></li>`;
+        .sort((a, b) => sort === 'rating' ? DP.lk(b.r).rating - DP.lk(a.r).rating : sort === 'deal' ? bestDeal(b.r) - bestDeal(a.r) : (DP.lk(a.r).km || 99) - (DP.lk(b.r).km || 99));
+      DP.chipRail(document.getElementById('filter-wrap'));
+      document.getElementById('count').textContent = `${rows.length} ${kindLabel()} ${where}`;
+      const noneSaved = on.has('saved') && !DP.savedList().length;
+      document.getElementById('list').innerHTML = rows.map(({ r, mine }) => `<li>${DP.restCard(r, { mine: s.membership ? mine : 0, href: s.membership ? 'redeem.html?r=' + r.id : 'plans.html' })}</li>`).join('')
+        || `<li class="sm:col-span-2 lg:col-span-3 c-card p-10 text-center"><p class="mt-1 font-semibold">${noneSaved ? 'No saved places yet' : `No ${kindLabel()} match ${where}`}</p><p class="mt-1 text-[15px] text-ink-3">${noneSaved ? 'Tap the heart on any place to keep it here.' : city !== 'All India' ? 'Turn a filter off, or switch the city to All India from the top bar.' : 'Turn a filter off, or try another search.'}</p></li>`;
     }
     document.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.f; on.has(k) ? on.delete(k) : on.add(k); b.setAttribute('aria-pressed', on.has(k)); render(); }));
     document.querySelectorAll('[data-sort]').forEach((b) => b.addEventListener('click', () => { sort = b.dataset.sort; document.querySelectorAll('[data-sort]').forEach((x) => x.setAttribute('aria-pressed', x === b)); render(); }));
-    document.querySelector('[data-clear]').addEventListener('click', () => { term = ''; inputs.forEach((i) => (i.value = '')); render(); });
+    document.querySelector('[data-clear]').addEventListener('click', () => { term = ''; cat = ''; inputs.forEach((i) => (i.value = '')); render(); });
+    if (params.get('saved') === '1') { on.add('saved'); document.querySelector('[data-f="saved"]').setAttribute('aria-pressed', 'true'); }
+    addEventListener('savedchange', () => on.has('saved') && render());
     render();
   }
 </script>

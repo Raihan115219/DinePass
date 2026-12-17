@@ -48,3 +48,22 @@ assets/
 ## Simulated in this prototype
 
 OTP, Razorpay checkout and the camera scan are not real. The scan screen lets you pick a restaurant to simulate a scan.
+
+## Photo credits
+
+Food and dining photos are loaded from [Pexels](https://www.pexels.com/license/) (free to use, no attribution required; credited here anyway). Each ID opens at `https://www.pexels.com/photo/<id>/`.
+
+| Used for | Pexels photo ID |
+| --- | --- |
+| The Biryani Room, login plate | 9609868 |
+| Saffron Courtyard | 29173114 |
+| Ilish Ghar | 36885763 |
+| Lane 7 Café | 18997241 |
+| Momo Junction | 18803174 |
+| Dosa Street | 28107046 |
+| Tandoor Tales | 12312104 |
+| Chimney & Co. | 28445830 |
+| Cuisine circles | 4224314, 40986378, 17576001, 19787913, 30749027, 9738994, 35351659, 4921595 |
+| Plans hero, home stats card | 8818660 |
+
+Photos are hot-linked from the Pexels CDN, so the prototype needs internet to show them. If one fails to load, the card falls back to the restaurant colour and its dish emoji.

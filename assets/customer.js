@@ -75,7 +75,45 @@
     'TAN-KOL-019': { emoji: '🍢', rating: 4.1, ratings: 410, forTwo: 800, veg: 'both', km: 5.2, closes: 23 },
     'DOS-KOL-027': { emoji: '🫓', rating: 4.3, ratings: 870, forTwo: 350, veg: 'veg', km: 3.1, closes: 21.5 },
     'CHI-KOL-033': { emoji: '🍜', rating: 4.0, ratings: 640, forTwo: 800, veg: 'both', km: 6.4, closes: 23 },
+    'MRG-GOA-101': { emoji: '🏨', rating: 4.5, ratings: 1840, price: 'From ₹6,200 a night', hours: 'Check-in from 2 pm' },
+    'LTS-DEL-102': { emoji: '🏨', rating: 4.3, ratings: 960, price: 'From ₹4,800 a night', hours: 'Check-in from 12 pm' },
+    'SKY-CCU-201': { emoji: '🛋️', rating: 4.4, ratings: 3120, price: '₹1,800 entry', hours: 'Open 24 hours', open24: true },
+    'HRZ-DEL-202': { emoji: '🛋️', rating: 4.6, ratings: 5480, price: '₹2,400 entry', hours: 'Open 24 hours', open24: true },
+    'CST-BOM-203': { emoji: '🛋️', rating: 4.3, ratings: 2210, price: '₹1,900 entry', hours: 'Open 24 hours', open24: true },
+    'FLY-IND-301': { emoji: '✈️', rating: 4.2, ratings: 12400, price: 'Domestic and international', hours: 'Book any time', open24: true },
+    'CRD-CCU-401': { emoji: '🚕', rating: 4.1, ratings: 3900, price: 'From ₹550 a ride', hours: 'Runs 24 hours', open24: true },
+    'CRD-BLR-402': { emoji: '🚕', rating: 4.2, ratings: 2750, price: 'From ₹780 a ride', hours: 'Runs 24 hours', open24: true },
   };
+
+  /* What DinePass coupons cover. amount/quick drive the pay screen for each kind of partner. */
+  DP.VERTICALS = [
+    { id: 'dining', label: 'Restaurants', p: 4224314, amount: 'Total on your bill', quick: [650, 1240, 1880] },
+    { id: 'stays', label: 'Hotels', p: 9330675, amount: 'Room bill total', quick: [4800, 8200, 12500] },
+    { id: 'lounge', label: 'Airport lounges', p: 29464875, amount: 'Lounge entry price', quick: [1500, 1800, 3600] },
+    { id: 'flights', label: 'Flights', p: 19925645, amount: 'Ticket fare', quick: [4500, 7800, 24000] },
+    { id: 'cabs', label: 'Airport cabs', p: 11384934, amount: 'Ride fare', quick: [550, 780, 1100] },
+  ];
+  DP.vert = (r) => DP.VERTICALS.find((v) => v.id === (r.cat || 'dining')) || DP.VERTICALS[0];
+
+  /* City: India-wide; partners show in their own city, online partners everywhere */
+  DP.CITIES = ['All India', 'Kolkata', 'Delhi NCR', 'Mumbai', 'Bengaluru', 'Goa', 'Chennai', 'Hyderabad'];
+  DP.city = () => { try { return localStorage.getItem('dinepass.city') || 'Kolkata'; } catch (e) { return DP._city || 'Kolkata'; } };
+  DP.setCity = (c) => { DP._city = c; try { localStorage.setItem('dinepass.city', c); } catch (e) {} };
+  DP.inCity = (r, city = DP.city()) => city === 'All India' || r.city === city || r.city === 'All India';
+  DP.livePartners = (city) => DP.restaurants.filter((r) => r.status === 'live' && DP.inCity(r, city));
+  /* Food photos from Pexels (free to use under the Pexels licence; credits in README) */
+  DP.photoId = {
+    'SAF-KOL-014': 29173114, 'ILI-KOL-022': 36885763, 'L7C-KOL-031': 18997241, 'BIR-KOL-008': 9609868,
+    'MOM-KOL-040': 18803174, 'TAN-KOL-019': 12312104, 'DOS-KOL-027': 28107046, 'CHI-KOL-033': 28445830,
+    'MRG-GOA-101': 9228503, 'LTS-DEL-102': 40624618, 'SKY-CCU-201': 2612117, 'HRZ-DEL-202': 8704693,
+    'CST-BOM-203': 18741376, 'FLY-IND-301': 8281079, 'CRD-CCU-401': 5072362, 'CRD-BLR-402': 11384934,
+  };
+  DP.PHOTO = { dining: 8818660, table: 9961870 };
+  DP.photoUrl = (id, w = 600) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+  /* <img> that fades in over a skeleton; on failure the box keeps its colour */
+  DP.imgTag = (id, { w = 600, alt = '' } = {}) => `<img class="ph" src="${DP.photoUrl(id, w)}" srcset="${DP.photoUrl(id, w)} 1x, ${DP.photoUrl(id, w * 2)} 2x" alt="${DP.esc(alt)}" loading="lazy" decoding="async" onload="this.parentNode.classList.add('is-loaded')" onerror="this.parentNode.classList.add('is-failed');this.remove()">`;
+  DP.img = (id, { w = 600, alt = '', cls = '' } = {}) => `<span class="ph-box block ${cls}">${DP.imgTag(id, { w, alt })}</span>`;
+
   /* dish-level veg marks for offers that name a dish; bill-level offers have none */
   DP.offerVeg = { 'OF-101': 'nonveg', 'OF-201': 'nonveg', 'OF-301': 'veg', 'OF-401': 'nonveg', 'OF-701': 'veg' };
   DP.lk = (r) => DP.look[r.id] || { emoji: '🍽️', rating: 4.2, ratings: 100, forTwo: 600, veg: 'both', km: 3, closes: 22 };
@@ -89,7 +127,7 @@
   DP.ratingCount = (n) => n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
   const fmtHour = (h) => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); const ap = hh >= 12 ? 'pm' : 'am'; const h12 = ((hh + 11) % 12) + 1; return h12 + (mm ? ':' + String(mm).padStart(2, '0') : '') + ' ' + ap; };
   /* restaurants open 12 pm to their closing hour */
-  DP.openState = (r) => { const lk = DP.lk(r); const now = new Date(); const h = now.getHours() + now.getMinutes() / 60; return h >= 12 && h < lk.closes ? { open: true, text: 'Open now, closes ' + fmtHour(lk.closes) } : { open: false, text: 'Opens at 12 pm' }; };
+  DP.openState = (r) => { const lk = DP.lk(r); if (lk.hours) return { open: !!lk.open24, text: lk.hours }; const now = new Date(); const h = now.getHours() + now.getMinutes() / 60; return h >= 12 && h < lk.closes ? { open: true, text: 'Open now, closes ' + fmtHour(lk.closes) } : { open: false, text: 'Opens at 12 pm' }; };
   /* days until an offer's own end date; only shown when it is close */
   DP.daysLeft = (o) => { const end = new Date(o.validity + ' 23:59'); return Math.ceil((end - Date.now()) / 864e5); };
   DP.endsSoon = (o) => { const d = DP.daysLeft(o); return d >= 0 && d <= 30 ? (d === 0 ? 'Ends today' : d === 1 ? 'Ends tomorrow' : `Ends in ${d} days`) : ''; };
@@ -97,17 +135,82 @@
   DP.waLink = (text) => 'https://wa.me/?text=' + encodeURIComponent(text);
   DP.waIcon = (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>`;
 
-  /* "What are you craving?" shortcuts; q is matched against name, area and cuisine */
+  /* Home and Explore shortcuts: every kind of partner, then a few popular dishes */
   DP.cats = [
-    { label: 'Biryani', e: '🍛', q: 'Biryani', bg: '#FFF1E6' },
-    { label: 'Bengali', e: '🐟', q: 'Bengali', bg: '#E8F6FA' },
-    { label: 'Café', e: '☕', q: 'Café', bg: '#F3EDFF' },
-    { label: 'Momos', e: '🥟', q: 'Momo', bg: '#EAF7EF' },
-    { label: 'Mughlai', e: '🍖', q: 'Mughlai', bg: '#FFF4DE' },
-    { label: 'Kebabs', e: '🍢', q: 'Kebab', bg: '#FDECEC' },
-    { label: 'South Indian', e: '🫓', q: 'South Indian', bg: '#FFF8E1' },
-    { label: 'Cold brew', e: '🧋', q: 'Café', bg: '#EEF2FF' },
+    { label: 'Restaurants', cat: 'dining', p: 4224314 },
+    { label: 'Hotels', cat: 'stays', p: 9330675 },
+    { label: 'Lounges', cat: 'lounge', p: 29464875 },
+    { label: 'Flights', cat: 'flights', p: 19925645 },
+    { label: 'Airport cabs', cat: 'cabs', p: 11384934 },
+    { label: 'Biryani', q: 'Biryani', p: 9609868 },
+    { label: 'Cafés', q: 'Café', p: 17576001 },
+    { label: 'Momos', q: 'Momo', p: 19787913 },
   ];
+  DP.catHref = (c) => 'partners.html?' + (c.cat ? 'cat=' + c.cat : 'q=' + encodeURIComponent(c.q));
+
+  /* Saved places (a per-browser list) */
+  const SAVED = 'dinepass.saved';
+  DP.savedList = () => { try { return JSON.parse(localStorage.getItem(SAVED)) || []; } catch (e) { return DP._saved || []; } };
+  DP.isSaved = (id) => DP.savedList().includes(id);
+  DP.toggleSaved = (id) => { const l = DP.savedList(); const i = l.indexOf(id); i >= 0 ? l.splice(i, 1) : l.push(id); DP._saved = l; try { localStorage.setItem(SAVED, JSON.stringify(l)); } catch (e) {} return i < 0; };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-heart]'); if (!b) return;
+    e.preventDefault();
+    const on = DP.toggleSaved(b.dataset.heart);
+    document.querySelectorAll(`[data-heart="${b.dataset.heart}"]`).forEach((x) => x.setAttribute('aria-pressed', on));
+    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    const r = DP.restaurant(b.dataset.heart);
+    DP.toast(on ? `${r.name} saved` : `${r.name} removed from saved`);
+    window.dispatchEvent(new Event('savedchange'));
+  });
+
+  /* What the bell shows: coupons ending soon, the newest payment, a partner joining */
+  DP.notices = function (s) {
+    const out = [];
+    const soon = {};
+    (s.coupons || []).filter((c) => c.status === 'available').forEach((c) => { const o = DP.offer(c.offerId); if (DP.endsSoon(o)) soon[o.id] = (soon[o.id] || 0) + 1; });
+    Object.entries(soon).forEach(([oid, n]) => { const o = DP.offer(oid), r = DP.restaurant(o.restaurantId); out.push({ r, title: `${n} ${r.name} coupon${n > 1 ? 's end' : ' ends'} ${DP.endsSoon(o).replace(/^Ends /, '')}`, body: o.title, href: `redeem.html?r=${r.id}&o=${o.id}` }); });
+    const joining = DP.restaurants.find((r) => r.status === 'onboarding');
+    if (joining) out.push({ r: joining, title: `${joining.name} is joining DinePass`, body: `${DP.cuisine(joining)} in ${joining.area}. Coupons arrive soon.`, href: 'partners.html' });
+    const last = (s.payments || [])[0];
+    if (last) out.push({ r: last.restaurantId ? DP.restaurant(last.restaurantId) : null, title: last.kind === 'redemption' ? `You saved ${DP.inr(last.discount)} at ${last.title}` : `${last.title} is active`, body: `Receipt ready. Paid ${DP.inr(last.amount)} by ${last.method}.`, href: 'history.html' });
+    return out;
+  };
+  /* City picker sheet */
+  DP.openCities = function () {
+    const cur = DP.city();
+    const wrap = document.createElement('div');
+    wrap.className = 'fixed inset-0 z-[70] flex items-end sm:items-center justify-center';
+    wrap.innerHTML = `<div class="overlay" data-close></div>
+      <div role="dialog" aria-modal="true" aria-labelledby="ct-title" class="sheet relative z-[71] w-full sm:max-w-sm bg-white rounded-t-[24px] sm:rounded-[20px] shadow-sheet overflow-hidden" style="padding-bottom: max(12px, env(safe-area-inset-bottom, 0px))">
+        <div class="flex items-center justify-between px-5 pt-5 pb-3"><h2 id="ct-title" class="text-[20px] font-bold">Choose your city</h2><button data-close class="press w-11 h-11 rounded-xl bg-[#F3F4F6] grid place-items-center" aria-label="Close">${icon('x', 'w-4 h-4')}</button></div>
+        <ul class="c-list border-t border-[#F0F0F3]">${DP.CITIES.map((c) => { const n = DP.livePartners(c).length; return `<li><button type="button" data-city="${c}" class="c-row" aria-pressed="${c === cur}"><span class="c-ico">${icon(c === 'All India' ? 'grid' : 'mapPin')}</span><span class="flex-1"><span class="block font-semibold text-[16px]">${c}</span><span class="block text-[14px] text-ink-3">${n} partner${n === 1 ? '' : 's'}${c === 'All India' ? ' across India' : ''}</span></span>${c === cur ? `<span class="text-brand-700">${icon('check', 'w-5 h-5', 2.4)}</span>` : ''}</button></li>`; }).join('')}</ul>
+      </div>`;
+    document.body.appendChild(wrap);
+    let release = () => {};
+    const close = () => { wrap.remove(); release(); };
+    wrap.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+    wrap.querySelectorAll('[data-city]').forEach((b) => b.addEventListener('click', () => { DP.setCity(b.dataset.city); location.reload(); }));
+    release = DP.dialog(wrap, close);
+  };
+
+  DP.openNotices = function (s) {
+    const list = DP.notices(s);
+    const wrap = document.createElement('div');
+    wrap.className = 'fixed inset-0 z-[70] flex items-end sm:items-start sm:justify-end justify-center sm:p-4';
+    wrap.innerHTML = `<div class="overlay" data-close></div>
+      <div role="dialog" aria-modal="true" aria-labelledby="nt-title" class="sheet relative z-[71] w-full sm:max-w-sm bg-white rounded-t-[24px] sm:rounded-[20px] shadow-sheet overflow-hidden" style="padding-bottom: max(12px, env(safe-area-inset-bottom, 0px))">
+        <div class="flex items-center justify-between px-5 pt-5 pb-3"><h2 id="nt-title" class="text-[20px] font-bold">Updates</h2><button data-close class="press w-11 h-11 rounded-xl bg-[#F3F4F6] grid place-items-center" aria-label="Close">${icon('x', 'w-4 h-4')}</button></div>
+        <ul class="c-list border-t border-[#F0F0F3]">${list.map((n) => `<li><a href="${n.href}" class="c-row">${n.r ? DP.emojiBadge(n.r, 'w-12 h-12 text-[24px] rounded-xl') : `<span class="c-ico">${icon('receipt')}</span>`}<span class="flex-1 min-w-0"><span class="block font-semibold text-[16px] leading-snug">${n.title}</span><span class="block text-[14px] text-ink-3">${n.body}</span></span></a></li>`).join('') || '<li class="p-6 text-center text-ink-3">Nothing new right now.</li>'}</ul>
+      </div>`;
+    document.body.appendChild(wrap);
+    let release = () => {};
+    const close = () => { wrap.remove(); release(); };
+    wrap.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+    release = DP.dialog(wrap, close);
+    try { localStorage.setItem('dinepass.seen', String(list.length)); } catch (e) {}
+    document.querySelectorAll('#bell .dot').forEach((d) => d.remove());
+  };
 
   const initialsOf = (name) => (name ? name.split(' ').map((w) => w[0]).join('').slice(0, 2) : '');
 
@@ -120,14 +223,14 @@
     const initials = initialsOf(s.name);
     const links = [
       ['wallet', 'Home', 'wallet.html'],
-      ['explore', 'Restaurants', 'partners.html'],
+      ['explore', 'Explore', 'partners.html'],
       ['history', 'Payments', 'history.html'],
       ['plans', 'Plans', 'plans.html'],
     ];
     const searchForm = (cls) => `
       <form class="c-search ${cls}" action="partners.html" role="search">
         ${icon('search', 'w-5 h-5 shrink-0', 2)}
-        <label class="sr-only" for="q-${cls.length}">Search restaurants and dishes</label>
+        <label class="sr-only" for="q-${cls.length}">Search restaurants, hotels, lounges and more</label>
         <input id="q-${cls.length}" name="q" data-rot-ph autocomplete="off" placeholder='Search "biryani"'>
       </form>`;
     const h = document.createElement('header');
@@ -137,22 +240,24 @@
         ${opts.back ? `<a href="${opts.back}" class="md:hidden -ml-2 w-11 h-11 grid place-items-center rounded-xl text-ink" aria-label="Back">${icon('chevronLeft', 'w-6 h-6', 2.2)}</a>
           <p class="md:hidden flex-1 min-w-0 font-semibold text-[18px] truncate">${opts.title || ''}</p>` : ''}
         <a href="wallet.html" class="hidden md:flex items-center gap-2 font-bold text-[22px] tracking-tight shrink-0 min-h-[44px]" aria-label="DinePass home">${logoMark('w-9 h-9')}<span>Dine<span class="text-brand-600">Pass</span></span></a>
-        <button type="button" id="loc-btn" class="c-loc ${opts.back ? 'hidden lg:flex' : 'flex md:hidden lg:flex'} flex-1 lg:flex-none max-w-[60%] lg:max-w-[190px] min-h-[44px]" aria-label="Location: Kolkata, Park Street">
+        <button type="button" id="loc-btn" class="c-loc ${opts.back ? 'hidden xl:flex' : 'flex md:hidden xl:flex'} flex-1 xl:flex-none max-w-[60%] xl:max-w-[190px] min-h-[44px]" aria-label="City: ${DP.city()}. Change city">
           <span class="pin">${icon('mapPin', 'w-[22px] h-[22px]', 2.2)}</span>
-          <span class="min-w-0"><span class="flex items-center gap-0.5 font-bold text-[16px] leading-tight">Kolkata ${icon('chevronDown', 'w-4 h-4', 2.6)}</span><span class="block text-[13px] text-ink-3 truncate">Park Street</span></span>
+          <span class="min-w-0"><span class="flex items-center gap-0.5 font-bold text-[16px] leading-tight">${DP.city()} ${icon('chevronDown', 'w-4 h-4', 2.6)}</span><span class="block text-[13px] text-ink-3 truncate">${DP.livePartners().length} partners</span></span>
         </button>
-        ${searchForm('hidden lg:flex flex-1 max-w-sm')}
-        <nav aria-label="Main" class="hidden md:flex items-center gap-0.5 md:ml-auto lg:ml-0">
+        ${searchForm('hidden xl:flex flex-1 min-w-0 max-w-sm')}
+        <nav aria-label="Main" class="hidden md:flex items-center gap-0.5 md:ml-auto xl:ml-0 shrink-0">
           ${links.map(([id, label, href]) => `<a href="${href}" class="c-navlink" ${active === id ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
         </nav>
-        <div class="${opts.back ? 'hidden md:flex' : 'flex'} ml-auto md:ml-0 items-center gap-2">
-          ${saved ? `<a href="history.html" class="md:hidden hit44 c-tag c-tag-leaf !rounded-full h-8 px-3 !text-[14px] tnum">${DP.inr(saved)} saved</a>` : ''}
-          <a href="redeem.html" class="hidden md:inline-flex c-btn !h-11 !px-4 !text-[15px] !rounded-xl">${icon('scan', 'w-5 h-5', 2)} Scan &amp; Pay</a>
+        <div class="${opts.back ? 'hidden md:flex' : 'flex'} ml-auto md:ml-0 items-center gap-2 shrink-0">
+          ${saved ? `<a href="history.html" class="hidden min-[400px]:inline-flex md:hidden hit44 c-tag c-tag-leaf !rounded-full h-8 px-3 !text-[14px] tnum">${DP.inr(saved)} saved</a>` : ''}
+          <a href="redeem.html" class="hidden md:inline-flex c-btn !h-11 !px-4 !text-[15px] !rounded-xl whitespace-nowrap shrink-0">${icon('scan', 'w-5 h-5', 2)} Scan &amp; Pay</a>
+          <a href="partners.html?saved=1" class="hidden xl:grid c-iconbtn" aria-label="Saved places">${icon('heart', 'w-[22px] h-[22px]', 2)}</a>
+          <button type="button" id="bell" class="c-iconbtn" aria-label="Updates">${icon('bell', 'w-[22px] h-[22px]', 2)}</button>
           <a href="profile.html" ${active === 'account' ? 'aria-current="page"' : ''} class="w-11 h-11 rounded-full grid place-items-center text-[15px] font-bold bg-brand-50 text-brand-700 shadow-[0_0_0_1px_#F1D3C4]" aria-label="Account">${initials || icon('user', 'w-5 h-5')}</a>
         </div>
       </div>
       ${opts.search ? `<div class="md:hidden px-4 pb-3">${searchForm('flex')}</div>` : ''}
-      ${opts.search ? `<div class="hidden md:block lg:hidden px-6 pb-3 mx-auto max-w-6xl">${searchForm('flex')}</div>` : ''}`;
+      ${opts.search ? `<div class="hidden md:block xl:hidden px-6 pb-3 mx-auto max-w-6xl">${searchForm('flex')}</div>` : ''}`;
     document.body.prepend(h);
     const main = document.querySelector('main');
     if (main) {
@@ -161,10 +266,17 @@
       document.body.prepend(skip);
     }
     addEventListener('scroll', () => h.classList.toggle('scrolled', scrollY > 4), { passive: true });
-    h.querySelector('#loc-btn').addEventListener('click', () => DP.toast('DinePass is live in Kolkata. More cities soon!'));
+    const bell = h.querySelector('#bell');
+    if (bell) {
+      const n = s.phone ? DP.notices(s).length : 0;
+      let seen = 0; try { seen = Number(localStorage.getItem('dinepass.seen')) || 0; } catch (e) {}
+      if (n > seen) { bell.insertAdjacentHTML('beforeend', `<span class="dot tnum">${n - seen}</span>`); bell.setAttribute('aria-label', `Updates, ${n - seen} new`); bell.classList.add('bell-ring'); }
+      bell.addEventListener('click', () => DP.openNotices(DP.load()));
+    }
+    h.querySelector('#loc-btn').addEventListener('click', DP.openCities);
 
     /* rotating search hints, the way grocery and food apps do it */
-    const hints = ['biryani', 'momos', 'cold brew', 'ilish thali', 'kebabs', 'dosa'];
+    const hints = ['biryani', 'hotels', 'airport lounge', 'flights', 'momos', 'airport cab'];
     let k = 0;
     setInterval(() => { k = (k + 1) % hints.length; h.querySelectorAll('[data-rot-ph]').forEach((i) => { if (!i.value) i.placeholder = `Search "${hints[k]}"`; }); }, 2200);
 
@@ -192,9 +304,9 @@
     f.className = 'mt-16 px-4 sm:px-6 pb-8';
     f.innerHTML = `
       <div class="mx-auto max-w-6xl pt-8 border-t border-[#E3E4E9] flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[15px] text-ink-3">
-        <span class="flex items-center gap-2">${logoMark('w-7 h-7')} <span><b class="text-ink font-semibold">DinePass.</b> Buy coupons. Eat out. Pay half.</span></span>
+        <span class="flex items-center gap-2">${logoMark('w-7 h-7')} <span><b class="text-ink font-semibold">DinePass.</b> Buy coupons. Eat, stay, fly. Pay less.</span></span>
         <span>Never pay cash to anyone. Every payment happens in the app.</span>
-        <span>Help: 033 4000 2210</span>
+        <span>Live across India</span>
       </div>`;
     document.body.appendChild(f);
   };
@@ -205,15 +317,16 @@
 
   /* Restaurant cover: the restaurant's colour with its dish as the art */
   DP.art = (r) => `<span class="art emoji" aria-hidden="true">${DP.lk(r).emoji}</span>`;
-  DP.cover = (r, inner = '', cls = '') => `<div class="cover ${cls}" style="--tone:${r.tone}">${DP.art(r)}${inner}</div>`;
+  DP.cover = (r, inner = '', cls = '', { w = 700, scrim = true } = {}) => `<div class="cover ph-box ${cls}" style="--tone:${r.tone}">${DP.art(r)}${DP.imgTag(DP.photoId[r.id] || DP.PHOTO.table, { w, alt: '' })}${scrim ? '<span class="scrim"></span><span class="scrim-top"></span>' : ''}${inner}</div>`;
   DP.logoBadge = (r, cls = 'w-9 h-9 text-[11px]') => `<span class="${cls} shrink-0 rounded-xl grid place-items-center font-extrabold text-white bg-white/20 backdrop-blur border border-white/30">${r.initials}</span>`;
-  DP.emojiBadge = (r, cls = 'w-11 h-11 text-2xl rounded-xl') => `<span class="${cls} shrink-0 grid place-items-center emoji bg-white border border-[#EDE6DA]" aria-hidden="true">${DP.lk(r).emoji}</span>`;
+  /* small dish photo (falls back to the dish emoji if the photo can't load) */
+  DP.emojiBadge = (r, cls = 'w-11 h-11 text-2xl rounded-xl') => `<span class="${cls} ph-box shrink-0 grid place-items-center emoji" aria-hidden="true" style="background:color-mix(in srgb, ${r.tone} 14%, #fff)">${DP.lk(r).emoji}${DP.imgTag(DP.photoId[r.id] || DP.PHOTO.table, { w: 120 })}</span>`;
 
   DP.cuisine = (r) => r.cuisine.replace(/ · /g, ', ');
   DP.offerValue = (o) => o.type === 'percent' ? { big: o.value + '%', small: 'OFF' } : o.type === 'flat' ? { big: '₹' + o.value, small: 'OFF' } : { big: '1+1', small: 'FREE' };
   DP.offerShort = (o) => o.type === 'percent' ? o.value + '% off' : o.type === 'flat' ? '₹' + o.value + ' off' : 'Buy 1 get 1';
   DP.offerLine = (o) => o.type === 'percent' ? `${o.value}% off up to ${DP.inr(o.cap)}` : o.type === 'flat' ? `${DP.inr(o.value)} off${o.minBill ? ' above ' + DP.inr(o.minBill) : ''}` : 'Buy 1 get 1 free';
-  DP.offerTerms = (o) => o.type === 'percent' ? `Saves up to ${DP.inr(o.cap)}` : o.type === 'bogo' ? `Free item worth up to ${DP.inr(o.cap)}` : o.minBill ? `On bills of ${DP.inr(o.minBill)} or more` : 'One per visit';
+  DP.offerTerms = (o) => o.type === 'percent' ? `Saves up to ${DP.inr(o.cap)}` : o.type === 'bogo' ? `Second one free, worth up to ${DP.inr(o.cap)}` : o.minBill ? `On bills of ${DP.inr(o.minBill)} or more` : 'One per visit';
 
   /* Coupon: coloured strip with the deal, details on the right */
   DP.ticket = function ({ o, r, count, coupon }) {
@@ -224,10 +337,10 @@
       ? `<span class="text-[14px] text-ink-3">Used ${DP.fmtDate(coupon.usedAt)}</span><span class="c-tag c-tag-leaf tnum">${icon('check', 'w-3.5 h-3.5', 2.8)} Saved ${DP.inr(coupon.saved)}</span>`
       : expired
       ? `<span class="text-[14px] text-ink-3">Ended ${DP.fmtDate(coupon.expires)}</span><span class="text-[14px] font-semibold text-ink-3">Expired</span>`
-      : `${DP.endsSoon(o) ? `<span class="c-tag bg-[#FDECEA] text-[#B42318]">${DP.endsSoon(o)}</span>` : `<span class="text-[14px] text-ink-3">Valid till ${o.validity}</span>`}<a href="redeem.html?r=${r.id}&o=${o.id}" class="cp-act">Use now</a>`;
+      : `${DP.endsSoon(o) ? `<span class="c-tag ends-soon bg-[#FDECEA] text-[#B42318]">${DP.endsSoon(o)}</span>` : `<span class="text-[14px] text-ink-3">Valid till ${o.validity}</span>`}<a href="redeem.html?r=${r.id}&o=${o.id}" class="cp-act">Use now</a>`;
     return `
     <li class="cp-wrap ${used ? 'is-used' : ''} ${expired ? 'is-off' : ''}">
-      <div class="cp" style="--tone:${r.tone}">
+      <div class="cp" style="--tone:${r.tone}" ${used || expired ? '' : 'data-tilt="7"'}>
         <div class="cp-strip"><span>${DP.offerShort(o)}</span></div>
         <div class="cp-body">
           <div class="flex items-start gap-3">
@@ -249,30 +362,38 @@
     const offers = DP.offers.filter((o) => o.active && o.restaurantId === r.id);
     const best = offers[0];
     const open = DP.openState(r);
-    return `<a href="${href || 'redeem.html?r=' + r.id}" class="rc h-full">
+    const saved = DP.isSaved(r.id);
+    return `<div class="rc-wrap"><button type="button" class="heart" data-heart="${r.id}" aria-pressed="${saved}" aria-label="Save ${DP.esc(r.name)}">${icon('heart', 'w-[22px] h-[22px]', 2)}</button>
+    <a href="${href || 'redeem.html?r=' + r.id}" class="rc h-full" data-tilt="5">
       ${DP.cover(r, `
         ${mine ? `<span class="absolute top-3 left-3 c-tag bg-white text-ink tnum">${mine} coupon${mine === 1 ? '' : 's'} yours</span>` : ''}
-        ${best ? `<div class="absolute left-4 right-[120px] bottom-3.5 text-white"><p class="offer-line">${DP.offerLine(best)}</p>${offers.length > 1 ? `<p class="text-[14px] text-white/90 mt-1">and ${offers.length - 1} more deal${offers.length > 2 ? 's' : ''}</p>` : ''}</div>` : ''}`, 'rc-cover h-[132px]')}
+        ${best ? `<div class="absolute left-4 right-4 bottom-3.5 text-white"><p class="offer-line">${DP.offerLine(best)}</p>${offers.length > 1 ? `<p class="text-[14px] text-white/90 mt-1">and ${offers.length - 1} more deal${offers.length > 2 ? 's' : ''}</p>` : ''}</div>` : ''}`, 'rc-cover h-[150px]')}
       <div class="p-4">
         <div class="flex items-start justify-between gap-2">
           <p class="font-semibold text-[18px] leading-tight min-w-0">${r.name}</p>
           <span class="shrink-0 text-right"><span class="c-rating">${lk.rating} ${icon('star', 'w-3 h-3', 2.6)}</span><span class="block text-[13px] text-ink-3 mt-0.5">${DP.ratingCount(lk.ratings)} ratings</span></span>
         </div>
         <p class="mt-0.5 text-[15px] text-ink-3 truncate">${lk.veg === 'veg' ? `<span class="inline-flex items-center gap-1 font-semibold text-[#0A7A38] mr-1">${DP.vegMark('veg', 'w-3.5 h-3.5')}Pure veg,</span>` : ''}${DP.cuisine(r)}</p>
-        <div class="mt-0.5 flex justify-between gap-3 text-[15px] text-ink-3"><span class="truncate">${lk.km} km away, ${r.area}</span><span class="shrink-0">${DP.inr(lk.forTwo)} for two</span></div>
-        <p class="mt-1.5 text-[14px] font-medium ${open.open ? 'text-[#087443]' : 'text-ink-3'}">${open.text}</p>
+        <div class="mt-0.5 flex justify-between gap-3 text-[15px] text-ink-3"><span class="truncate">${lk.km && DP.city() === r.city ? lk.km + ' km away, ' : ''}${r.area}${r.city !== 'All India' && !r.area.includes(r.city) && DP.city() !== r.city ? ', ' + r.city : ''}</span><span class="shrink-0">${lk.price || DP.inr(lk.forTwo) + ' for two'}</span></div>
+        <div class="mt-1.5 flex items-center justify-between gap-2">
+          <p class="text-[14px] font-medium ${open.open ? 'text-[#087443]' : 'text-ink-3'}">${open.text}</p>
+          ${r.kyc === 'verified' ? `<span class="verified">${icon('shield', 'w-4 h-4', 2)} Verified</span>` : ''}
+        </div>
       </div>
-    </a>`;
+    </a></div>`;
   };
 
-  /* Offer banner for the home carousel */
+  /* Offer banner for the home carousel: deal on the restaurant colour, dish photo on the right */
   DP.banner = function (o, r) {
-    return `<a href="redeem.html?r=${r.id}&o=${o.id}" class="c-banner w-[86%] sm:w-[400px] p-5 flex flex-col" style="--tone:${r.tone}">
-      <span class="plate emoji" aria-hidden="true">${DP.lk(r).emoji}</span>
-      <p class="text-[15px] font-medium text-white/90 pr-[130px]">${r.name}</p>
-      <p class="mt-1 text-[40px] font-extrabold leading-none">${DP.offerShort(o)}</p>
-      <p class="mt-1.5 text-[15px] text-white/90 pr-[130px] leading-snug">${o.title.replace(/^(\d+% off|Flat ₹\d+ off|Buy 1 get 1)\s*(on\s*)?/i, '') || o.title}</p>
-      <span class="mt-auto pt-4"><span class="inline-flex items-center h-9 px-4 rounded-lg bg-white text-ink text-[15px] font-semibold">Use coupon</span></span>
+    return `<a href="redeem.html?r=${r.id}&o=${o.id}" class="c-banner has-photo w-[88%] sm:w-[420px]" data-tilt="5" style="--tone:${r.tone}" aria-label="${DP.esc(r.name)}: ${DP.offerShort(o)}, ${DP.esc(o.title)}">
+      <span class="b-photo">${DP.img(DP.photoId[r.id], { w: 500, cls: 'absolute inset-0' })}</span>
+      <span class="b-text">
+        <span class="text-[15px] font-medium text-white/90 pr-[44%]">${r.name}</span>
+        <span class="mt-1 text-[38px] font-extrabold leading-none pr-[40%]">${DP.offerShort(o)}</span>
+        <span class="mt-1.5 text-[15px] text-white/90 pr-[46%] leading-snug">${o.title.replace(/^(\d+% off|Flat ₹\d+ off|Buy 1 get 1)\s*(on\s*)?/i, '') || o.title}</span>
+        <span class="mt-auto pt-4"><span class="inline-flex items-center h-9 px-4 rounded-lg bg-white text-ink text-[15px] font-semibold">Use coupon</span></span>
+      </span>
+      <span class="b-progress" aria-hidden="true"><i></i></span>
     </a>`;
   };
 
@@ -282,7 +403,7 @@
     const medal = { silver: '🥈', gold: '🥇', family: '👨‍👩‍👧' }[plan.id] || '🎟️';
     const left = (s.coupons || []).filter((c) => c.status === 'available').length;
     return `
-    <div class="c-pass ${plan.id === 'gold' ? '' : plan.id}" data-tilt>
+    <div class="c-pass ${plan.id === 'gold' ? '' : plan.id}" data-tilt="10">
       <div class="flex items-start justify-between gap-3">
         <span class="flex items-center gap-2 font-bold text-[16px]">${logoMark('w-7 h-7')} DinePass</span>
         <span class="inline-flex items-center gap-1.5 text-[14px] font-semibold px-2.5 py-1 rounded-full bg-white/45"><span class="emoji text-sm" aria-hidden="true">${medal}</span>${plan.name}</span>
@@ -296,16 +417,82 @@
     </div>`;
   };
 
-  DP.tilt = function (root = document) {
-    if (!window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
-    root.querySelectorAll('[data-tilt]').forEach((el) => {
-      el.addEventListener('pointermove', (e) => {
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        el.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 8}deg) rotateY(${(x - 0.5) * 10}deg) translateY(-2px)`;
+  /* ---------- Motion engine ----------
+     Reveal: cards and sections rise (coupons flip up in 3D) as they scroll into view.
+     Tilt: anything with data-tilt="<degrees>" leans toward the pointer with a light glare.
+     Both stay off for reduced motion; tilt only runs with a mouse or trackpad. */
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  DP.tilt = function () {}; /* kept for old calls; tilt is delegated below */
+
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    const SEL = 'main > section, .rc-wrap, .cp-wrap, .c-cat';
+    const io = new IntersectionObserver((entries) => {
+      let i = 0;
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const el = e.target;
+        el.style.setProperty('--d', Math.min(i++, 6) * 70 + 'ms');
+        el.classList.add('in');
+        io.unobserve(el);
+        /* once it has arrived, drop the reveal classes so hover transitions aren't delayed */
+        setTimeout(() => { el.classList.remove('rv', 'in'); el.style.removeProperty('--d'); }, 1100 + Math.min(i, 6) * 70);
       });
-      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+    const watch = (root) => {
+      if (!root || !root.querySelectorAll) return;
+      const list = [...(root.matches && root.matches(SEL) ? [root] : []), ...root.querySelectorAll(SEL)];
+      list.forEach((el) => { if (el.dataset.rv) return; el.dataset.rv = '1'; el.classList.add('rv'); io.observe(el); });
+    };
+    /* failsafe: anything on screen that hasn't appeared after 3s is shown anyway */
+    const rescue = () => document.querySelectorAll('.rv:not(.in)').forEach((el) => { const b = el.getBoundingClientRect(); if (b.top < innerHeight && b.bottom > 0) el.classList.add('in'); });
+    addEventListener('scroll', () => { clearTimeout(DP._rv); DP._rv = setTimeout(rescue, 3000); }, { passive: true });
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(rescue, 3000);
+      watch(document.body);
+      new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && watch(n)))).observe(document.body, { childList: true, subtree: true });
     });
+  }
+
+  if (!reduceMotion && finePointer) {
+    let cur = null;
+    const reset = (el) => { el.classList.remove('tilting'); el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); };
+    document.addEventListener('pointermove', (e) => {
+      const el = e.target.closest ? e.target.closest('[data-tilt]') : null;
+      if (cur && cur !== el) { reset(cur); cur = null; }
+      if (!el) return;
+      cur = el;
+      if (!el.querySelector(':scope > .glare')) el.insertAdjacentHTML('beforeend', '<span class="glare" aria-hidden="true"></span>');
+      const b = el.getBoundingClientRect();
+      const x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+      const max = Number(el.dataset.tilt) || 8;
+      el.style.setProperty('--ry', ((x - 0.5) * 2 * max).toFixed(2) + 'deg');
+      el.style.setProperty('--rx', ((0.5 - y) * 2 * max).toFixed(2) + 'deg');
+      el.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
+      el.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+      el.classList.add('tilting');
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { if (cur) { reset(cur); cur = null; } });
+  }
+
+  /* Chip carousel: fades and arrows show only where there is more to scroll */
+  DP.chipRail = function (wrap) {
+    if (!wrap || wrap.dataset.ready) { if (wrap) wrap._sync && wrap._sync(); return; }
+    wrap.dataset.ready = '1';
+    const rail = wrap.querySelector('.rail'), prev = wrap.querySelector('.prev'), next = wrap.querySelector('.next');
+    const sync = () => {
+      const max = rail.scrollWidth - rail.clientWidth - 2;
+      const atStart = rail.scrollLeft <= 2, atEnd = rail.scrollLeft >= max;
+      wrap.classList.toggle('fade-l', !atStart); wrap.classList.toggle('fade-r', !atEnd && max > 0);
+      if (prev) prev.hidden = atStart; if (next) next.hidden = atEnd || max <= 0;
+    };
+    wrap._sync = sync;
+    rail.addEventListener('scroll', sync, { passive: true });
+    addEventListener('resize', sync);
+    if (prev) { prev.innerHTML = icon('chevronLeft', 'w-5 h-5', 2.2); prev.addEventListener('click', () => rail.scrollBy({ left: -rail.clientWidth * 0.7 })); }
+    if (next) { next.innerHTML = icon('chevronRight', 'w-5 h-5', 2.2); next.addEventListener('click', () => rail.scrollBy({ left: rail.clientWidth * 0.7 })); }
+    rail.addEventListener('click', (e) => { const c = e.target.closest('.c-chip'); if (c) c.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }); });
+    sync();
   };
 
   /* Progress ring */

@@ -41,7 +41,7 @@
         <a href="history.html" class="c-row"><span class="c-ico" data-icon="receipt"></span><span class="flex-1"><span class="block font-semibold text-[16px]">Payments &amp; receipts</span><span class="block text-[14px] text-ink-3">Download any receipt</span></span><span class="text-ink-4" data-icon="chevronRight" data-cls="w-4 h-4"></span></a>
         <a href="plans.html" class="c-row"><span class="c-ico" data-icon="sparkle"></span><span class="flex-1"><span class="block font-semibold text-[16px]">Renew or upgrade pass</span><span class="block text-[14px] text-ink-3">Get more coupons, add family</span></span><span class="text-ink-4" data-icon="chevronRight" data-cls="w-4 h-4"></span></a>
         <button id="change" class="c-row"><span class="c-ico" data-icon="phone"></span><span class="flex-1"><span class="block font-semibold text-[16px]">Change or recover number</span><span class="block text-[14px] text-ink-3">New SIM? Keep your coupons and history</span></span><span class="text-ink-4" data-icon="chevronRight" data-cls="w-4 h-4"></span></button>
-        <a id="invite" target="_blank" rel="noopener" class="c-row"><span class="c-ico !bg-[#E7F7EE] !text-[#178A45]" id="wa-ico"></span><span class="flex-1"><span class="block font-semibold text-[16px]">Invite friends on WhatsApp</span><span class="block text-[14px] text-ink-3">Share DinePass with people you eat out with</span></span><span class="text-ink-4" data-icon="chevronRight" data-cls="w-4 h-4"></span></a>
+        <a id="invite" target="_blank" rel="noopener" class="c-row"><span class="c-ico !bg-[#E7F7EE] !text-[#178A45]" id="wa-ico"></span><span class="flex-1"><span class="block font-semibold text-[16px]">Invite friends on WhatsApp</span><span class="block text-[14px] text-ink-3">Share DinePass with friends and family</span></span><span class="text-ink-4" data-icon="chevronRight" data-cls="w-4 h-4"></span></a>
         <button id="help" class="c-row"><span class="c-ico" data-icon="help"></span><span class="flex-1"><span class="block font-semibold text-[16px]">Help &amp; refunds</span><span class="block text-[14px] text-ink-3">Call 033 4000 2210, 9am to 10pm</span></span><span class="text-ink-4" data-icon="chevronRight" data-cls="w-4 h-4"></span></button>
       </div>
 
@@ -118,7 +118,7 @@
       const row = (k, v) => `<div class="flex justify-between gap-4 px-4 py-3.5"><dt class="text-ink-3">${k}</dt><dd class="font-semibold text-right">${v}</dd></div>`;
       mem.innerHTML = row('Pass', p.name + ', ' + DP.inr(p.price)) + row('Membership ID', s.membership.id) + row('Valid till', DP.fmtDate(s.membership.end)) + row('Sold by', s.membership.ref ? `${s.membership.ref.name} <span class="text-ink-3 text-[14px]">${s.membership.ref.code}</span>` : 'Bought directly') + `<a href="plans.html" class="flex items-center justify-between px-4 py-3.5 font-semibold text-brand-600 hover:bg-brand-50">Renew or upgrade</a>`;
     } else {
-      document.getElementById('passbox').innerHTML = `<a href="plans.html" class="c-hero rounded-[20px] p-6 block"><p class="text-[16px] text-white/90">No pass yet</p><p class="mt-1 text-[30px] font-extrabold leading-[.95]">Buy coupons.<br>Eat out. Pay half.</p><span class="mt-4 inline-flex items-center h-10 px-4 rounded-lg bg-white text-ink text-[16px] font-semibold">Get DinePass</span></a>`;
+      document.getElementById('passbox').innerHTML = `<a href="plans.html" class="c-hero rounded-[20px] p-6 block"><p class="text-[16px] text-white/90">No pass yet</p><p class="mt-1 text-[30px] font-extrabold leading-[.95]">Buy coupons.<br>Eat, stay, fly. Pay less.</p><span class="mt-4 inline-flex items-center h-10 px-4 rounded-lg bg-white text-ink text-[16px] font-semibold">Get DinePass</span></a>`;
       mem.classList.add('hidden');
     }
 
@@ -152,7 +152,7 @@
       step('sent');
     });
     document.getElementById('wa-ico').innerHTML = DP.waIcon('w-5 h-5');
-    document.getElementById('invite').href = DP.waLink(`I use DinePass for eating out in Kolkata: 30 coupons for ₹999, up to 50% off. Take a look: ${location.origin}/app/login.html`);
+    document.getElementById('invite').href = DP.waLink(`I use DinePass to save on food, hotels, airport lounges and flights across India: 30 coupons for ₹999. Take a look: ${location.origin}/app/login.html`);
     document.getElementById('help').addEventListener('click', () => DP.toast('Refunds within 7 days if no coupon is used'));
     document.getElementById('out').addEventListener('click', () => { const st = DP.load(); st.lastPhone = st.phone; delete st.phone; DP.save(st); location.href = 'login.html'; });
     document.getElementById('reset').addEventListener('click', () => {
