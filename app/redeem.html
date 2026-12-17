@@ -3,46 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scan &amp; pay · DinePass</title>
+<title>Scan &amp; Pay | DinePass</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="../assets/tw.js"></script>
-<script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="../assets/app.css">
+<link rel="stylesheet" href="../assets/consumer.css">
 <script src="../assets/icons.js"></script>
 <script src="../assets/data.js"></script>
 <script src="../assets/customer.js"></script>
 <style>
-  .scanner { background: radial-gradient(80% 60% at 50% 0%, rgb(var(--b600) / .55), transparent 70%), radial-gradient(60% 50% at 100% 100%, rgb(var(--b400) / .25), transparent 70%), #0B1220; }
-  .viewfinder { background: radial-gradient(120% 80% at 30% 20%, rgba(180,83,9,.35), transparent 60%), radial-gradient(100% 70% at 80% 90%, rgba(14,116,144,.35), transparent 60%), #0E1628; }
-  .scan-frame .corner { border-color: rgb(var(--b300)); filter: drop-shadow(0 0 8px rgb(var(--b400))); }
-  .step-bar > span { transition: background-color .5s, width .6s var(--ease-out); }
+  .scanner { background: radial-gradient(80% 60% at 50% 0%, rgb(var(--b600) / .45), transparent 70%), #15171D; }
+  .viewfinder { background: radial-gradient(120% 80% at 30% 20%, rgba(255,120,60,.25), transparent 60%), radial-gradient(100% 70% at 80% 90%, rgba(30,150,200,.25), transparent 60%), #1B1E27; }
+  .scan-frame .corner { border-color: rgb(var(--b400)); filter: drop-shadow(0 0 8px rgb(var(--b500))); }
   #bill::-webkit-outer-spin-button, #bill::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   #bill { -moz-appearance: textfield; }
-  .opt[aria-checked="true"] { border-color: rgb(var(--b500)); box-shadow: 0 0 0 4px rgb(var(--b500) / .12); }
-  .opt[aria-checked="true"] .tick { background: rgb(var(--b600)); border-color: rgb(var(--b600)); color: #fff; }
+  .opt { --x: 52px; }
+  .opt .cp { min-height: 0; }
+  .opt[aria-pressed="true"] .cp { outline: 2px solid rgb(var(--b500)); outline-offset: -2px; }
+  .opt .applied { display: none; }
+  .opt[aria-pressed="true"] .applied { display: inline-flex; }
+  .opt[aria-pressed="true"] .apply { display: none; }
   .code-cell { width: 3.2rem; height: 4rem; border-radius: 14px; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .14); display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-size: 2rem; font-weight: 600; }
+  .paybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 46; background: #fff; border-top: 1px solid var(--c-line); box-shadow: 0 -10px 30px -18px rgb(0 0 0 / .3); padding-bottom: env(safe-area-inset-bottom, 0px); }
 </style>
 </head>
-<body class="text-ink font-sans" data-need="membership">
-<main class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-10">
+<body class="c-app" data-need="membership">
+<main class="mx-auto max-w-6xl px-4 sm:px-6 pt-5 sm:pt-8">
 
-  <div class="flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <p class="eyebrow" id="step-label">Step 1 of 3</p>
-      <h1 class="mt-1.5 text-[30px] sm:text-[40px] leading-[1.05] font-extrabold tracking-tight" id="step-title">Scan the counter QR</h1>
-    </div>
-    <div class="w-full sm:w-72">
-      <div class="step-bar grid grid-cols-3 gap-1.5" aria-hidden="true"><span class="h-1.5 rounded-full bg-line"></span><span class="h-1.5 rounded-full bg-line"></span><span class="h-1.5 rounded-full bg-line"></span></div>
-      <div class="mt-2 grid grid-cols-3 text-[11px] font-semibold text-ink-4"><span>Scan</span><span class="text-center">Coupon &amp; bill</span><span class="text-right">Paid</span></div>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="sr-only md:not-sr-only text-[30px] leading-tight font-bold tracking-tight" id="step-title">Scan the QR at the counter</h1>
+    <div class="c-steps" aria-hidden="true">
+      <span class="st" data-st="1"><b>1</b>Scan</span><span class="bar"></span>
+      <span class="st" data-st="2"><b>2</b>Coupon &amp; bill</span><span class="bar"></span>
+      <span class="st" data-st="3"><b>3</b>Paid</span>
     </div>
   </div>
 
   <!-- STEP 1 -->
-  <section id="s-scan" class="mt-8 grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-5 items-start">
-    <div class="scanner rounded-[28px] p-5 sm:p-7 text-white shadow-lift rise">
+  <section id="s-scan" class="mt-5 grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-5 items-start">
+    <div class="scanner rounded-[26px] p-4 sm:p-6 text-white shadow-lift rise">
+      <p class="text-center text-[15px] text-white/80 mb-3">Point your camera at the DinePass QR on the counter</p>
       <div id="vf" class="viewfinder relative aspect-[4/3] rounded-[20px] overflow-hidden ring-1 ring-white/10">
         <div class="scan-frame absolute inset-y-[12%] left-1/2 -translate-x-1/2 aspect-square">
           <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
@@ -50,119 +53,136 @@
           <div class="absolute inset-[20%] rounded-lg bg-white/90 grid grid-cols-7 grid-rows-7 gap-[3px] p-2 opacity-80" id="fake-qr" aria-hidden="true"></div>
         </div>
         <div id="found" class="hidden absolute inset-x-4 bottom-4 z-10 rounded-2xl bg-white text-ink p-3 items-center gap-3 rise">
-          <span id="found-badge" class="w-11 h-11 rounded-xl overflow-hidden"></span>
-          <div class="flex-1 min-w-0"><p class="text-sm font-bold truncate" id="found-name"></p><p class="text-xs text-mint-600 font-semibold" id="found-sub">Verified partner</p></div>
+          <span id="found-badge"></span>
+          <div class="flex-1 min-w-0"><p class="text-[15px] font-bold truncate" id="found-name"></p><p class="text-[13px] text-[#0B8F50] font-semibold" id="found-sub">Verified partner</p></div>
           <span class="w-5 h-5 rounded-full border-2 border-brand-200 border-t-brand-600 spin"></span>
         </div>
       </div>
-      <form id="code-form" class="mt-5 flex gap-2" novalidate>
-        <label for="rcode" class="sr-only">Restaurant code</label>
-        <input id="rcode" placeholder="Can't scan? Type the code, e.g. BIR-KOL-008" class="flex-1 min-w-0 h-12 px-4 rounded-xl bg-white/10 border border-white/15 focus:border-white/40 outline-none text-sm font-mono uppercase placeholder:normal-case placeholder:font-sans placeholder:text-white/50">
-        <button class="press h-12 px-5 rounded-xl bg-white text-ink text-sm font-semibold">Go</button>
+      <form id="code-form" class="mt-4" novalidate>
+        <label for="rcode" class="block text-[15px] font-medium text-white/85 mb-2">Can't scan? Type the code printed under the QR</label>
+        <div class="flex gap-2">
+        <input id="rcode" placeholder="e.g. BIR-KOL-008" aria-describedby="rcode-err" class="flex-1 min-w-0 h-12 px-4 rounded-xl bg-white/10 border border-white/15 focus:border-white/40 outline-none text-[15px] font-mono uppercase placeholder:normal-case placeholder:font-sans placeholder:text-white/50">
+        <button class="press h-12 px-5 rounded-xl bg-white text-ink text-[15px] font-semibold">Go</button>
+        </div>
+        <p id="rcode-err" class="field-error !text-[#FFB4A8] hidden" role="alert">No restaurant has that code. Check the sticker under the QR and try again.</p>
       </form>
     </div>
 
-    <div class="tile p-5 sm:p-6 rise" style="--i:1">
-      <div class="flex items-center justify-between">
-        <h2 class="font-bold">Restaurants near you</h2>
-        <span class="text-[11px] font-semibold text-ink-4 bg-ink/5 px-2 py-1 rounded-md">Prototype · tap = scan</span>
+    <div class="c-card p-4 sm:p-5 rise" style="--i:1">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="font-bold text-[18px]">Or pick the restaurant</h2>
+        <span class="c-tag c-tag-sun">Prototype: tap to scan</span>
       </div>
-      <ul id="sim" class="mt-4 space-y-2"></ul>
+      <ul id="sim" class="mt-3 space-y-1"></ul>
     </div>
   </section>
 
   <!-- STEP 2 -->
-  <section id="s-bill" class="hidden mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-5 items-start">
+  <section id="s-bill" class="hidden mt-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-5 items-start">
     <div class="space-y-5 min-w-0">
-      <div id="r-hero" class="rounded-[28px] overflow-hidden shadow-lift rise"></div>
+      <div id="r-hero" class="c-card overflow-hidden rise"></div>
 
-      <fieldset class="tile p-5 sm:p-6 rise" style="--i:1">
-        <legend class="sr-only">Choose a coupon</legend>
-        <p class="eyebrow">1 · Choose a coupon</p>
-        <div id="offers" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Coupons"></div>
-      </fieldset>
+      <div class="c-card p-4 sm:p-5 rise" style="--i:1">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="font-bold text-[18px] flex items-center gap-2"><span class="emoji" aria-hidden="true">🎟️</span> Apply a coupon</h2>
+          <span class="text-[14px] text-ink-3" id="offer-count"></span>
+        </div>
+        <ul id="offers" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-label="Coupons you can use here"></ul>
+      </div>
 
-      <div class="tile p-5 sm:p-6 rise" style="--i:2">
-        <label for="bill" class="eyebrow">2 · Total on the bill</label>
-        <div class="mt-3 flex items-baseline gap-1 border-b-2 border-line focus-within:border-brand-500 transition pb-1">
+      <div class="c-card p-4 sm:p-5 rise" style="--i:2">
+        <label for="bill" class="font-bold text-[18px] flex items-center gap-2"><span class="emoji" aria-hidden="true">🧾</span> Total on your bill</label>
+        <div class="mt-3 flex items-baseline gap-1 border-b-2 border-[#E3E4E9] focus-within:border-brand-500 transition pb-1">
           <span class="text-4xl font-bold text-ink-4">₹</span>
-          <input id="bill" type="number" inputmode="decimal" min="0" placeholder="0" class="w-full bg-transparent outline-none text-[52px] leading-none font-extrabold tracking-tight tnum placeholder:text-ink-4/40">
+          <input id="bill" type="number" inputmode="decimal" min="0" placeholder="0" class="w-full bg-transparent outline-none text-[52px] leading-none font-extrabold tracking-tight tnum placeholder:text-[#C9CBD2]">
         </div>
         <div class="mt-4 flex flex-wrap gap-2" id="quick">
-          <button type="button" data-v="650" class="chip !pl-3.5 press tnum">₹650</button>
-          <button type="button" data-v="1240" class="chip !pl-3.5 press tnum">₹1,240</button>
-          <button type="button" data-v="1880" class="chip !pl-3.5 press tnum">₹1,880</button>
+          <button type="button" data-v="650" class="c-chip press tnum">₹650</button>
+          <button type="button" data-v="1240" class="c-chip press tnum">₹1,240</button>
+          <button type="button" data-v="1880" class="c-chip press tnum">₹1,880</button>
         </div>
-        <p id="warn" class="hidden mt-4 text-[13px] font-semibold text-amber-700 items-center gap-1.5"></p>
+        <p id="warn" class="hidden mt-4 text-[15px] font-semibold text-amber-700 items-center gap-1.5" aria-live="polite"></p>
+        <p id="bill-err" class="field-error hidden" role="alert"></p>
       </div>
     </div>
 
-    <aside class="lg:sticky lg:top-28 rise" style="--i:3">
-      <div class="zigzag bg-white rounded-t-[24px] shadow-lift">
-        <div class="p-6">
-          <div class="flex items-center justify-between"><p class="font-bold">Your bill</p><span class="text-[11px] font-mono text-ink-4" id="r-code"></span></div>
-          <dl class="mt-5 space-y-3 text-sm">
+    <aside class="lg:sticky lg:top-24 rise" style="--i:3">
+      <div class="zigzag bg-white rounded-t-[22px] shadow-[0_6px_18px_-10px_rgba(0,0,0,.18)]">
+        <div class="p-5 sm:p-6">
+          <p class="font-bold text-[18px]">Bill details</p>
+          <dl class="mt-4 space-y-3 text-[15px]">
             <div class="flex justify-between"><dt class="text-ink-3">Bill amount</dt><dd class="font-semibold tnum" id="o-bill">₹0</dd></div>
-            <div class="flex justify-between"><dt class="text-ink-3">Coupon discount</dt><dd class="font-semibold text-mint-600 tnum" id="o-disc">− ₹0</dd></div>
+            <div class="flex justify-between"><dt class="text-ink-3">Coupon discount</dt><dd class="font-semibold text-[#087443] tnum" id="o-disc">− ₹0</dd></div>
           </dl>
-          <div class="my-5 border-t-2 border-dashed border-line"></div>
-          <div class="flex items-end justify-between"><p class="font-bold">You pay</p><p class="text-[40px] leading-none font-extrabold tracking-tight tnum" id="o-pay">₹0</p></div>
-          <p id="save-pill" class="mt-4 hidden items-center gap-2 w-full justify-center h-9 rounded-xl bg-mint-50 text-mint-700 text-sm font-bold"></p>
-          <button id="pay" disabled class="btn-glow press mt-5 w-full h-14 rounded-2xl text-white font-semibold text-[15px] flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none disabled:shadow-none">
+          <div class="my-4 border-t border-dashed border-[#E3E4E9]"></div>
+          <div class="flex items-end justify-between"><p class="font-bold text-[17px]">To pay</p><p class="text-[36px] leading-none font-extrabold tracking-tight tnum" id="o-pay">₹0</p></div>
+          <p id="save-pill" class="c-yay mt-4 hidden"></p>
+          <button id="pay" class="hidden lg:flex c-btn mt-5 w-full !h-14 !text-[17px]">
             <span data-icon="lock" data-cls="w-4 h-4"></span> <span id="pay-label">Enter bill amount</span>
           </button>
-          <p class="mt-3 text-xs text-ink-4 text-center">UPI or card · settled to the restaurant next day</p>
+          <p class="mt-3 text-[14px] text-ink-3 text-center">Pay by UPI or card. The restaurant is paid the next day.</p>
         </div>
       </div>
     </aside>
+    <div class="lg:hidden h-20"></div>
   </section>
 
   <!-- STEP 3 -->
-  <section id="s-done" class="hidden mt-8">
-    <div class="tile overflow-hidden !rounded-[28px]">
+  <section id="s-done" class="hidden mt-5">
+    <div class="c-card overflow-hidden relative" id="done-card">
       <div class="live-band h-2.5" aria-hidden="true"></div>
-      <div class="p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-        <div>
-          <div class="relative w-20 h-20">
-            <span class="ring absolute inset-0 rounded-full bg-mint-100"></span>
-            <svg class="check-circle relative w-20 h-20" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#0E8A5D"/><path class="check-path" d="M30 49l12 12 24-25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="p-5 sm:p-10 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-center">
+        <div class="text-center lg:text-left">
+          <div class="relative w-20 h-20 mx-auto lg:mx-0">
+            <span class="ring absolute inset-0 rounded-full bg-[#CDEFDC]"></span>
+            <svg class="check-circle relative w-20 h-20" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#0B8F50"/><path class="check-path" d="M30 49l12 12 24-25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
-          <p class="mt-6 text-sm font-semibold text-mint-600 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-mint-500 breathe"></span> Live · <span class="tnum" id="clock"></span></p>
+          <p class="mt-5 text-[14px] font-semibold text-[#087443] flex items-center justify-center lg:justify-start gap-1.5"><span class="w-2 h-2 rounded-full bg-[#34C77B] breathe"></span> Payment successful at <span class="tnum" id="clock"></span></p>
           <h2 class="mt-1 text-[44px] leading-none font-extrabold tracking-tight">Paid <span class="tnum" id="d-paid"></span></h2>
-          <p class="mt-2 text-ink-3">at <b class="text-ink" id="d-rest"></b></p>
-          <p class="mt-5 inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-mint-50 text-mint-700 font-bold"><span data-icon="sparkle" data-cls="w-4 h-4"></span> You saved <span class="tnum" id="t-saved"></span> on a <span class="tnum" id="t-bill"></span> bill</p>
-          <div class="mt-8 flex flex-wrap gap-3">
-            <a href="wallet.html" class="btn-glow press h-12 px-6 rounded-xl text-white grid place-items-center text-sm font-semibold">Back to my coupons</a>
-            <a href="history.html" class="press h-12 px-6 rounded-xl bg-white border border-line grid place-items-center text-sm font-semibold">View receipt</a>
+          <p class="mt-2 text-[16px] text-ink-3">at <b class="text-ink" id="d-rest"></b></p>
+          <p class="c-yay mt-5 justify-center lg:justify-start w-fit mx-auto lg:mx-0"><span>You saved <b class="tnum" id="t-saved"></b> on a <span class="tnum" id="t-bill"></span> bill</span></p>
+          <div class="mt-7 flex flex-wrap justify-center lg:justify-start gap-3">
+            <a href="wallet.html" class="c-btn !h-12">Back to home</a>
+            <a href="history.html" class="c-btn-ghost">View receipt</a>
+            <a id="wa-share" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl bg-[#1FA855] hover:bg-[#178A45] text-white text-[16px] font-semibold"><span id="wa-ico"></span> Share on WhatsApp</a>
           </div>
         </div>
-        <div class="scanner rounded-[24px] p-6 sm:p-7 text-white">
-          <p class="eyebrow !text-white/60">Show this to the cashier</p>
+        <div class="scanner rounded-[22px] p-6 sm:p-7 text-white">
+          <p class="text-[17px] font-semibold text-white/85">Show this to the cashier</p>
           <div class="mt-5 flex gap-2.5" id="vcode" aria-label="Verification code"></div>
-          <div class="mt-6 grid grid-cols-2 gap-4 text-sm">
-            <div><p class="text-white/55 text-xs">Redemption</p><p class="font-mono" id="d-rid"></p></div>
-            <div><p class="text-white/55 text-xs">Coupon</p><p class="font-mono" id="t-code"></p></div>
+          <div class="mt-6 grid grid-cols-2 gap-4 text-[14px]">
+            <div><p class="text-white/55 text-[12px]">Redemption</p><p class="font-mono" id="d-rid"></p></div>
+            <div><p class="text-white/55 text-[12px]">Coupon</p><p class="font-mono" id="t-code"></p></div>
           </div>
-          <p class="mt-6 text-xs text-white/60 leading-relaxed">The same code shows on the restaurant's DinePass counter screen. The moving band and clock prove this isn't a screenshot.</p>
+          <p class="mt-6 text-[13px] text-white/60 leading-relaxed">The same code shows on the restaurant's DinePass screen. The moving band and live clock prove this isn't a screenshot.</p>
         </div>
       </div>
     </div>
   </section>
 </main>
 
+<!-- phone pay bar for step 2 -->
+<div id="paybar" class="paybar lg:hidden hidden">
+  <div class="px-4 py-3 flex items-center gap-4">
+    <div class="min-w-0 flex-1"><p class="text-[13px] text-ink-3" id="pb-sub">To pay</p><p class="text-[24px] leading-tight font-extrabold tnum" id="pb-amt">₹0</p></div>
+    <button id="pay2" class="c-btn !h-[52px] !px-6 !text-[16px]"><span data-icon="lock" data-cls="w-4 h-4"></span> <span id="pay-label2">Enter bill</span></button>
+  </div>
+</div>
+
 <script>
   const s = DP.guard();
   if (s) {
-    DP.header('redeem'); DP.footer();
+    DP.header('redeem', { back: 'wallet.html', title: 'Scan & Pay' }); DP.footer();
     const params = new URLSearchParams(location.search);
     let R = null, offerId = null;
-    const TITLES = ['Scan the counter QR', 'Pick a coupon, enter the bill', 'Paid. Show the cashier.'];
+    const TITLES = ['Scan the QR at the counter', 'Apply a coupon, enter the bill', 'Paid! Show the cashier'];
 
     function step(n) {
-      document.getElementById('step-label').textContent = `Step ${n} of 3`;
       document.getElementById('step-title').textContent = TITLES[n - 1];
-      document.querySelectorAll('.step-bar > span').forEach((b, i) => (b.className = 'h-1.5 rounded-full ' + (i < n - 1 ? 'bg-mint-500' : i === n - 1 ? 'bg-brand-600' : 'bg-line')));
+      document.querySelectorAll('.c-steps .st').forEach((el, i) => { el.classList.toggle('on', i === n - 1); el.classList.toggle('done', i < n - 1); el.querySelector('b').innerHTML = i < n - 1 ? icon('check', 'w-3 h-3', 3) : i + 1; });
       ['s-scan', 's-bill', 's-done'].forEach((id, i) => document.getElementById(id).classList.toggle('hidden', i !== n - 1));
+      document.getElementById('paybar').classList.toggle('hidden', n !== 2);
+      document.body.classList.toggle('has-buybar', n === 2 && innerWidth < 1024);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -172,28 +192,30 @@
       return `<span class="rounded-[2px] ${finder || ((x * 3 + y * 5) % 4 === 0) ? 'bg-ink' : ''}"></span>`;
     }).join('');
 
-    document.getElementById('sim').innerHTML = DP.restaurants.filter((r) => r.status === 'live').map((r) => {
+    document.getElementById('sim').innerHTML = DP.restaurants.filter((r) => r.status === 'live').sort((a, b) => DP.lk(a).km - DP.lk(b).km).map((r) => {
       const n = s.coupons.filter((c) => c.status === 'available' && c.restaurantId === r.id).length;
-      return `<li><button data-r="${r.id}" class="press group w-full flex items-center gap-3 p-2 pr-3 rounded-2xl hover:bg-white border border-transparent hover:border-line text-left transition">
-        ${DP.cover(r, '', 'w-14 h-14 rounded-xl shrink-0 [&_.art]:!w-16 [&_.art]:!h-16 [&_.art]:!right-[-10px] [&_.art]:!bottom-[-12px] [&_.art]:text-white/40')}
-        <span class="flex-1 min-w-0"><span class="block text-sm font-bold truncate">${r.name}</span><span class="block text-xs text-ink-3 truncate">${r.cuisine} · ${r.area}</span></span>
-        <span class="text-xs font-bold tnum ${n ? 'text-brand-600' : 'text-ink-4'}">${n} coupon${n === 1 ? '' : 's'}</span>
+      return `<li><button data-r="${r.id}" class="press group w-full flex items-center gap-3 p-2 pr-3 rounded-2xl hover:bg-[#F6F6F8] text-left transition">
+        ${DP.emojiBadge(r, 'w-12 h-12 text-[26px] rounded-2xl')}
+        <span class="flex-1 min-w-0"><span class="block text-[15px] font-semibold truncate">${r.name}</span><span class="block text-[13px] text-ink-3 truncate">${DP.lk(r).km} km away, ${r.area}</span></span>
+        <span class="c-tag ${n ? 'c-tag-sun' : 'bg-[#F1F1F4] text-ink-4'} tnum">${n} coupon${n === 1 ? '' : 's'}</span>
         <span class="text-ink-4 group-hover:text-ink">${icon('chevronRight', 'w-4 h-4')}</span></button></li>`;
     }).join('');
     document.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => scanned(b.dataset.r)));
 
     document.getElementById('code-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const v = document.getElementById('rcode').value.trim().toUpperCase();
-      if (DP.restaurant(v)) scanned(v); else DP.toast('No restaurant with that code. Check the sticker under the QR.', 'warn');
+      const inp = document.getElementById('rcode'), err = document.getElementById('rcode-err');
+      const v = inp.value.trim().toUpperCase().replace(/[\s_]+/g, '-');
+      if (DP.restaurant(v)) { err.classList.add('hidden'); inp.removeAttribute('aria-invalid'); scanned(v); }
+      else { err.classList.remove('hidden'); inp.setAttribute('aria-invalid', 'true'); inp.focus(); }
     });
 
     function scanned(id) {
       const r = DP.restaurant(id);
       document.querySelector('#vf .scan-frame').classList.add('scan-found');
       document.getElementById('found-name').textContent = r.name;
-      document.getElementById('found-sub').textContent = 'Verified partner · ' + r.id;
-      document.getElementById('found-badge').innerHTML = DP.cover(r, `<span class="relative h-full grid place-items-center text-xs font-extrabold">${r.initials}</span>`, 'w-full h-full [&_.art]:hidden');
+      document.getElementById('found-sub').textContent = 'Verified partner';
+      document.getElementById('found-badge').innerHTML = DP.emojiBadge(r);
       const f = document.getElementById('found'); f.classList.remove('hidden'); f.classList.add('flex');
       document.getElementById('vf').scrollIntoView({ behavior: 'smooth', block: 'center' });
       setTimeout(() => openBill(id), 1000);
@@ -201,34 +223,39 @@
 
     function openBill(id, preOffer) {
       R = DP.restaurant(id);
+      const lk = DP.lk(R);
       step(2);
-      document.getElementById('r-code').textContent = R.id;
-      document.getElementById('r-hero').innerHTML = DP.cover(R, `
-        <div class="relative h-full p-6 sm:p-7 flex flex-col justify-between">
+        document.getElementById('r-hero').innerHTML = DP.cover(R, `
+        <div class="relative h-full p-5 flex flex-col justify-between text-white">
           <div class="flex items-center justify-between">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-white/20 backdrop-blur border border-white/25">${icon('shield', 'w-3.5 h-3.5')} Verified partner</span>
-            <button type="button" id="rescan" class="text-xs font-bold px-3 py-1.5 rounded-full bg-black/20 backdrop-blur hover:bg-black/30">Change</button>
+            <span class="inline-flex items-center gap-1.5 text-[13px] font-semibold px-2.5 py-1 rounded-full bg-white/20 backdrop-blur border border-white/25">${icon('shield', 'w-3.5 h-3.5')} Verified partner</span>
+            <button type="button" id="rescan" class="hit44 text-[14px] font-semibold px-3 py-1.5 rounded-full bg-black/25 backdrop-blur hover:bg-black/35">Change</button>
           </div>
-          <div class="flex items-end gap-4">
-            ${DP.logoBadge(R, 'w-14 h-14 text-base')}
-            <div class="min-w-0"><p class="text-2xl sm:text-3xl font-extrabold tracking-tight drop truncate">${R.name}</p><p class="text-sm text-white/80">${R.cuisine} · ${R.area}</p></div>
-          </div>
-        </div>`, 'h-44 sm:h-48 [&_.art]:!w-48 [&_.art]:!h-48');
+          <div class="min-w-0"><p class="text-[26px] sm:text-[30px] font-bold tracking-tight drop truncate">${R.name}</p>
+            <p class="text-[14px] text-white/90 flex items-center gap-2"><span class="c-rating">${lk.rating} ${icon('star', 'w-3 h-3', 2.6)}</span> ${DP.cuisine(R)}, ${R.area}</p></div>
+        </div>`, 'rc-cover h-44 [&_.art]:!top-12 [&_.art]:!text-[70px]');
       document.getElementById('rescan').addEventListener('click', () => (location.href = 'redeem.html'));
 
       const groups = {};
       s.coupons.filter((c) => c.status === 'available' && c.restaurantId === id).forEach((c) => (groups[c.offerId] = (groups[c.offerId] || 0) + 1));
       const ids = Object.keys(groups);
       offerId = preOffer && groups[preOffer] ? preOffer : ids[0] || null;
+      document.getElementById('offer-count').textContent = ids.length ? `${ids.length} available here` : '';
       const host = document.getElementById('offers');
       const draw = () => {
         host.innerHTML = ids.length ? ids.map((oid) => {
-          const o = DP.offer(oid), v = DP.offerValue(o), on = oid === offerId;
-          return `<button type="button" role="radio" aria-checked="${on}" data-o="${oid}" class="opt press text-left p-4 rounded-2xl bg-white border-2 border-line transition flex items-start gap-3">
-            <span class="tick mt-0.5 w-5 h-5 shrink-0 rounded-full border-2 border-line grid place-items-center transition">${on ? icon('check', 'w-3 h-3', 3.5) : ''}</span>
-            <span class="flex-1 min-w-0"><span class="block text-2xl font-extrabold tracking-tight text-brand-600 tnum">${v.big} <span class="text-xs">${v.small}</span></span><span class="block mt-1 text-sm font-semibold">${o.title}</span><span class="block text-xs text-ink-3">${DP.offerTerms(o)} · ${groups[oid]} left</span></span>
-          </button>`;
-        }).join('') : `<div class="sm:col-span-2 rounded-2xl border-2 border-dashed border-line p-5 text-center text-sm text-ink-3">You have no coupons left for ${R.name}. <a href="partners.html" class="font-semibold text-brand-600">See where yours work</a></div>`;
+          const o = DP.offer(oid), on = oid === offerId;
+          return `<li><button type="button" aria-pressed="${on}" data-o="${oid}" class="opt w-full text-left cp-wrap press">
+            <div class="cp" style="--tone:${R.tone}">
+              <div class="cp-strip"><span class="!text-[15px]">${DP.offerShort(o)}</span></div>
+              <div class="cp-body !py-3">
+                <p class="text-[15px] font-semibold leading-snug">${o.title}</p>
+                <p class="mt-0.5 text-[13px] text-ink-3">${DP.offerTerms(o)}. ${groups[oid]} left.</p>
+                <div class="mt-2.5 flex justify-end"><span class="apply text-[15px] font-semibold text-brand-700">Apply</span><span class="applied c-tag c-tag-leaf">${icon('check', 'w-3.5 h-3.5', 3)} Applied</span></div>
+              </div>
+            </div>
+          </button></li>`;
+        }).join('') : `<li class="sm:col-span-2 rounded-2xl border-2 border-dashed border-[#E3E4E9] p-5 text-center text-[15px] text-ink-3">You have no coupons left for ${R.name}. <a href="partners.html" class="font-semibold text-brand-600">See where yours work</a></li>`;
         host.querySelectorAll('[data-o]').forEach((b) => b.addEventListener('click', () => { offerId = b.dataset.o; draw(); calc(); }));
       };
       draw(); calc();
@@ -246,20 +273,32 @@
       document.getElementById('o-bill').textContent = DP.inr(v);
       document.getElementById('o-disc').textContent = '− ' + DP.inr(d);
       document.getElementById('o-pay').textContent = DP.inr(v - d);
+      document.getElementById('pb-amt').innerHTML = DP.inr(v - d) + (d > 0 ? ` <s class="text-[16px] font-medium text-ink-3" aria-label="was ${DP.inr(v)}">${DP.inr(v)}</s>` : '');
+      document.getElementById('pb-sub').textContent = d > 0 ? `You save ${DP.inr(d)}` : 'To pay';
       const pill = document.getElementById('save-pill');
-      if (d > 0) { pill.innerHTML = icon('sparkle', 'w-4 h-4') + ` You save ${DP.inr(d)} · ${Math.round((d / v) * 100)}% off`; pill.classList.remove('hidden'); pill.classList.add('flex'); }
-      else { pill.classList.add('hidden'); pill.classList.remove('flex'); }
-      document.getElementById('pay').disabled = !(o && v > 0 && d > 0);
-      document.getElementById('pay-label').textContent = !o ? 'No coupon available' : v <= 0 ? 'Enter bill amount' : d <= 0 ? 'Coupon not applicable' : 'Pay ' + DP.inr(v - d);
+      if (d > 0) { pill.innerHTML = `You save ${DP.inr(d)} on this bill, ${Math.round((d / v) * 100)}% off`; pill.classList.remove('hidden'); }
+      else pill.classList.add('hidden');
+      const ok = !!(o && v > 0 && d > 0);
+      document.getElementById('pay-label').textContent = ok ? 'Pay ' + DP.inr(v - d) : 'Pay';
+      document.getElementById('pay-label2').textContent = 'Pay now';
+      if (ok) clearBillErr();
       return { v, d, o };
     }
     bill.addEventListener('input', calc);
     document.querySelectorAll('#quick [data-v]').forEach((b) => b.addEventListener('click', () => { bill.value = b.dataset.v; calc(); }));
 
-    document.getElementById('pay').addEventListener('click', () => {
+    function clearBillErr() { const e = document.getElementById('bill-err'); e.classList.add('hidden'); bill.removeAttribute('aria-invalid'); }
+    const doPay = () => {
       const { v, d, o } = calc();
+      const why = !o ? 'You have no coupon left for this restaurant.' : v <= 0 ? 'Enter the total printed on your bill.' : d <= 0 ? `This coupon needs a bill of ${DP.inr(o.minBill)} or more. Pick another coupon or check the total.` : '';
+      if (why) {
+        const e = document.getElementById('bill-err'); e.textContent = why; e.classList.remove('hidden');
+        bill.setAttribute('aria-invalid', 'true'); bill.setAttribute('aria-describedby', 'bill-err');
+        bill.focus({ preventScroll: false });
+        return;
+      }
       DP.pay({
-        amount: v - d, title: R.name, sub: o.title + ' · saves ' + DP.inr(d),
+        amount: v - d, title: R.name, sub: o.title + ', saves ' + DP.inr(d),
         onSuccess: ({ method }) => {
           const st = DP.load();
           const c = st.coupons.find((x) => x.status === 'available' && x.offerId === o.id);
@@ -269,6 +308,7 @@
           st.payments.unshift({ id: 'PAY-' + Math.random().toString(36).slice(2, 10).toUpperCase(), kind: 'redemption', title: R.name, sub: o.title, bill: v, discount: d, amount: v - d, method, at: now, redemptionId: rid, couponId: c.id, restaurantId: R.id, gateway: 'pay_' + Math.random().toString(36).slice(2, 16) });
           DP.save(st);
           step(3);
+          DP.confetti(document.getElementById('done-card'), 50);
           document.getElementById('d-paid').textContent = DP.inr(v - d);
           document.getElementById('d-rest').textContent = R.name;
           document.getElementById('d-rid').textContent = rid;
@@ -276,11 +316,15 @@
           document.getElementById('t-saved').textContent = DP.inr(d);
           document.getElementById('t-bill').textContent = DP.inr(v);
           document.getElementById('t-code').textContent = c.id;
+          document.getElementById('wa-ico').innerHTML = DP.waIcon();
+          document.getElementById('wa-share').href = DP.waLink(`Just saved ${DP.inr(d)} on a ${DP.inr(v)} bill at ${R.name} with DinePass. 30 coupons for ₹999 at Kolkata restaurants: ${location.origin}/app/login.html`);
           const tick = () => (document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', second: '2-digit' }));
           tick(); setInterval(tick, 1000);
         },
       });
-    });
+    };
+    document.getElementById('pay').addEventListener('click', doPay);
+    document.getElementById('pay2').addEventListener('click', doPay);
 
     if (params.get('r') && DP.restaurant(params.get('r'))) openBill(params.get('r'), params.get('o'));
     else step(1);

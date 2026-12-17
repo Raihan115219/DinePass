@@ -1,0 +1,245 @@
+/* DinePass customer app. Loaded after app.css on customer pages only; the admin panel keeps its own look.
+
+   Design plan
+   - Colour: masala #D63A0E for actions, deep masala #B4300B for the few brand surfaces,
+     turmeric #FFC93C only on coupons, coupon paper #FFF8EE, leaf #087443 only for money saved, ink #1C1E23.
+   - Type: Baloo Da 2 (Ek Type) for headlines, prices and deal values; Hind Siliguri (Indian Type Foundry)
+     for everything else. Both are Indian foundries and both set Bengali, for a Kolkata product.
+   - The coupon is the one bold object. Everything around it stays flat and quiet: no decorative gradients,
+     no ambient motion, sentence-case labels, no dot-joined metadata. */
+
+:root {
+  --b50: 255 243 237; --b100: 255 226 212; --b200: 255 196 170; --b300: 255 158 120; --b400: 246 104 56;
+  --b500: 230 72 24; --b600: 214 58 14; --b700: 180 48 11; --b800: 140 37 10; --b900: 92 24 8;
+  --brand: rgb(var(--b600));
+  --sun: #FFC93C;
+  --paper: #FFF8EE;
+  --leaf: #087443;
+  --leaf-50: #E9F6EE;
+  --c-bg: #F3F4F6;
+  --c-ink: #1C1E23;
+  --c-ink-3: #6B6E7A;
+  --c-line: #E7E8EC;
+  --display: 'Baloo Da 2', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+}
+
+body.c-app {
+  font-family: 'Hind Siliguri', ui-sans-serif, system-ui, 'Segoe UI', sans-serif, 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji';
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-feature-settings: normal;
+}
+.c-app :is(h1, h2, .c-h2, .c-display, .font-extrabold, .font-black) { font-family: var(--display); }
+.c-app :is(h1, h2, .c-h2) { line-height: 1.08; }
+.emoji { font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; line-height: 1; font-style: normal; }
+.c-app .tnum { font-variant-numeric: tabular-nums; }
+
+/* One motion moment per page, set by the page itself. Section entrances are off. */
+.c-app .rise, .c-app .stagger > * { animation: none; }
+
+/* ---------- Top bar ---------- */
+.c-top { position: sticky; top: 0; z-index: 40; background: #fff; border-bottom: 1px solid transparent; transition: border-color .2s; }
+.c-top.scrolled { border-color: var(--c-line); }
+.c-loc { display: flex; align-items: center; gap: 8px; min-width: 0; text-align: left; }
+.c-loc .pin { color: rgb(var(--b600)); }
+.c-search { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-radius: 12px; background: #F4F4F6; border: 1px solid transparent; color: var(--c-ink-3); }
+.c-search:focus-within { background: #fff; border-color: rgb(var(--b400)); box-shadow: 0 0 0 3px rgb(var(--b500) / .14); }
+.c-search input { flex: 1; min-width: 0; background: transparent; outline: none; font-size: 16px; color: var(--c-ink); }
+.c-search input::placeholder { color: #8A8C96; }
+.c-navlink { height: 40px; padding: 0 14px; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 500; color: #3D4049; }
+.c-navlink:hover { color: var(--c-ink); background: #F4F4F6; }
+.c-navlink[aria-current="page"] { color: rgb(var(--b600)); font-weight: 600; }
+
+/* ---------- Bottom tab bar (phones) ---------- */
+.c-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: #fff; border-top: 1px solid var(--c-line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.c-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 62px; font-size: 12px; font-weight: 500; color: #6B6E7A; position: relative; }
+.c-tab[aria-current="page"] { color: rgb(var(--b600)); font-weight: 600; }
+.c-fab { width: 54px; height: 54px; margin-top: -24px; border-radius: 999px; display: grid; place-items: center; color: #fff; background: rgb(var(--b600)); box-shadow: 0 0 0 5px #fff, 0 8px 18px -8px rgb(var(--b700) / .8); }
+.has-tabbar { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 768px) { .c-tabbar { display: none; } .has-tabbar { padding-bottom: 0; } }
+
+/* ---------- Surfaces: flat, a hairline border, shadow only on things that float ---------- */
+.c-card { background: #fff; border-radius: 16px; border: 1px solid var(--c-line); }
+.c-h2 { font-size: 23px; font-weight: 700; letter-spacing: -.005em; }
+@media (min-width: 640px) { .c-h2 { font-size: 27px; } }
+.c-sub { font-size: 15px; color: var(--c-ink-3); }
+.c-kicker { font-size: 14px; font-weight: 600; color: var(--c-ink-3); }
+
+/* buttons */
+.c-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 22px; border-radius: 12px; font-weight: 600; font-size: 17px; color: #fff;
+  background: rgb(var(--b600)); transition: transform .15s var(--ease-out), background-color .2s; }
+.c-btn:hover { background: rgb(var(--b700)); }
+.c-btn:active { transform: scale(.97); }
+.c-btn:disabled { background: #E2C8BE; pointer-events: none; }
+.c-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 18px; border-radius: 12px; font-weight: 600; font-size: 16px;
+  background: #fff; color: rgb(var(--b700)); border: 1.5px solid rgb(var(--b200)); transition: background-color .2s, transform .15s; }
+.c-btn-ghost:hover { background: rgb(var(--b50)); }
+.c-btn-ghost:active { transform: scale(.97); }
+
+/* chips, tabs, tags */
+.c-chip { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid #DADBE1;
+  font-size: 15px; font-weight: 500; color: #3D4049; white-space: nowrap; transition: background-color .2s, border-color .2s, color .2s; }
+.c-chip[aria-pressed="true"], .c-chip[aria-selected="true"] { background: rgb(var(--b50)); border-color: rgb(var(--b500)); color: rgb(var(--b800)); font-weight: 600; }
+.c-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #E8E9ED; width: fit-content; }
+.c-tabs button { height: 36px; padding: 0 14px; border-radius: 9px; font-size: 15px; font-weight: 500; color: #555864; transition: background-color .2s, color .2s; white-space: nowrap; }
+.c-tabs button[aria-selected="true"], .c-tabs button[aria-pressed="true"] { background: #fff; color: var(--c-ink); font-weight: 600; }
+.c-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 7px; }
+.c-tag-leaf { background: var(--leaf-50); color: var(--leaf); }
+.c-tag-sun { background: #FFF1C9; color: #6B4600; }
+.c-rating { display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--leaf); color: #fff; font-size: 13px; font-weight: 600; }
+
+/* ---------- Restaurant cover: the restaurant's own colour, its dish served on a plate ---------- */
+.c-app .cover { background: color-mix(in srgb, var(--tone) 82%, #000); }
+.c-app .cover::before { display: none; }
+.c-app .cover .art { width: auto; height: auto; right: 14px; bottom: 14px; top: auto; font-size: 64px; color: initial; transform: none; filter: none; line-height: 1;
+  font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; }
+.plate { position: absolute; display: grid; place-items: center; border-radius: 999px; background: #fff;
+  box-shadow: inset 0 0 0 7px #F1EFEA, inset 0 0 0 8px #E4E1DA, 0 10px 18px -10px rgb(0 0 0 / .45); }
+.c-app .rc-cover .art { top: 14px; right: 14px; bottom: auto; width: 92px; height: 92px; font-size: 54px; display: grid; place-items: center; border-radius: 999px; background: #fff;
+  box-shadow: inset 0 0 0 7px #F1EFEA, inset 0 0 0 8px #E4E1DA, 0 10px 18px -10px rgb(0 0 0 / .45); }
+.c-app .cover.art-sm .art { font-size: 28px; right: 50%; bottom: 50%; transform: translate(50%, 50%); }
+
+/* restaurant card */
+.rc { display: block; border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid var(--c-line); }
+.rc:focus-visible { outline: 3px solid rgb(var(--b500)); outline-offset: 2px; }
+.rc .offer-line { font-family: var(--display); font-size: 21px; font-weight: 700; line-height: 1.05; }
+
+/* ---------- Coupon: printed paper, turmeric stub with the deal, perforation, side notches ---------- */
+.cp-wrap { list-style: none; filter: drop-shadow(0 1px 0 rgb(0 0 0 / .06)) drop-shadow(0 6px 10px rgb(60 30 0 / .08)); }
+.cp { --x: 64px; display: flex; min-height: 148px; background: var(--paper); border-radius: 14px; overflow: hidden;
+  -webkit-mask: radial-gradient(circle 9px at var(--x) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at var(--x) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle 9px at var(--x) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at var(--x) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+.cp-strip { width: var(--x); flex-shrink: 0; position: relative; display: grid; place-items: center; color: var(--c-ink); background: var(--sun); }
+.cp-strip span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--display); font-size: 21px; font-weight: 800; white-space: nowrap; line-height: 1; }
+.cp-strip::after { content: ""; position: absolute; right: -1px; top: 12px; bottom: 12px; border-right: 2px dashed rgb(28 30 35 / .22); }
+.cp-body { flex: 1; min-width: 0; padding: 14px 16px; display: flex; flex-direction: column; }
+.cp-act { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 9px; font-size: 15px; font-weight: 600; color: #fff; background: rgb(var(--b600)); }
+.cp-act:hover { background: rgb(var(--b700)); }
+.cp-wrap.is-used .cp-strip, .cp-wrap.is-off .cp-strip { background: #E3E1DC; color: #6B6E7A; }
+.cp-wrap.is-off { opacity: .75; }
+
+/* ---------- Deal rail (swipe; no auto-advance) ---------- */
+.c-rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-padding: 0 16px; }
+.c-rail::-webkit-scrollbar { display: none; }
+.c-rail > * { scroll-snap-align: start; flex-shrink: 0; }
+.c-banner { position: relative; overflow: hidden; border-radius: 18px; color: #fff; min-height: 172px; background: color-mix(in srgb, var(--tone) 82%, #000); }
+.c-banner .plate { right: 16px; bottom: 16px; width: 112px; height: 112px; font-size: 64px; }
+.c-dots { display: flex; justify-content: center; gap: 6px; }
+.c-dots span { width: 6px; height: 6px; border-radius: 999px; background: #CDCFD6; transition: width .3s, background-color .3s; }
+.c-dots span.on { width: 18px; background: rgb(var(--b600)); }
+
+/* ---------- Cuisine shortcuts ---------- */
+.c-cat { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 78px; flex-shrink: 0; font-size: 14px; font-weight: 500; color: #3D4049; text-align: center; }
+.c-cat .bubble { width: 70px; height: 70px; border-radius: 999px; display: grid; place-items: center; font-size: 36px; background: var(--bg, #FFF1E8); }
+.c-cat[aria-pressed="true"] { color: rgb(var(--b700)); font-weight: 600; }
+.c-cat[aria-pressed="true"] .bubble { box-shadow: 0 0 0 3px rgb(var(--b500)); }
+
+/* ---------- Savings card ---------- */
+.c-save { position: relative; overflow: hidden; color: #fff; border-radius: 20px; background: rgb(var(--b700)); }
+.c-meter { height: 10px; border-radius: 999px; background: rgb(255 255 255 / .22); overflow: hidden; }
+.c-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--sun); transition: width 1.1s var(--ease-out); }
+
+/* scan tile */
+.c-scan { position: relative; overflow: hidden; color: #fff; border-radius: 20px; background: var(--c-ink); }
+.c-scan .qr-ico { position: relative; width: 58px; height: 58px; border-radius: 14px; background: #fff; color: var(--c-ink); display: grid; place-items: center; }
+
+/* ---------- Membership card, coloured by tier ---------- */
+.c-pass { position: relative; overflow: hidden; border-radius: 20px; color: #3B2A00; padding: 20px 22px; min-height: 190px; display: flex; flex-direction: column;
+  background: linear-gradient(125deg, #FFE39A, #F2BE45 55%, #E4A52A); transition: transform .5s var(--ease-out); }
+.c-pass.silver { color: #262A33; background: linear-gradient(125deg, #F2F3F6, #C9CDD6 60%, #B3B8C4); }
+.c-pass.family { color: #fff; background: linear-gradient(125deg, #8A68F5, #5D31D6 60%, #4B21B8); }
+
+/* ---------- Plans ---------- */
+.c-plan { position: relative; display: block; text-align: left; width: 100%; background: #fff; border-radius: 16px; border: 1.5px solid var(--c-line); padding: 18px; transition: border-color .2s, box-shadow .2s; }
+.c-plan:hover { border-color: #CFD0D7; }
+.c-plan[aria-pressed="true"] { border-color: rgb(var(--b600)); box-shadow: 0 0 0 3px rgb(var(--b500) / .14); }
+.c-plan .radio { width: 22px; height: 22px; border-radius: 999px; border: 2px solid #C3C5CD; display: grid; place-items: center; flex-shrink: 0; }
+.c-plan[aria-pressed="true"] .radio { border-color: rgb(var(--b600)); }
+.c-plan[aria-pressed="true"] .radio::after { content: ""; width: 11px; height: 11px; border-radius: 999px; background: rgb(var(--b600)); }
+.c-ribbon { position: absolute; top: -12px; left: 16px; height: 24px; padding: 0 10px; border-radius: 7px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; color: #3B2A00; background: var(--sun); }
+.c-buybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 46; background: #fff; border-top: 1px solid var(--c-line); box-shadow: 0 -8px 24px -18px rgb(0 0 0 / .35); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.has-buybar { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+/* ---------- Brand surface (login hero, plans hero) ---------- */
+.c-hero { position: relative; overflow: hidden; color: #fff; background: rgb(var(--b700)); }
+
+/* The hero coupon: the tagline printed on the product itself */
+.hero-coupon { --notch: 16px; position: relative; display: grid; grid-template-columns: 1fr; background: var(--paper); color: var(--c-ink); border-radius: 18px;
+  box-shadow: 0 30px 50px -28px rgb(40 8 0 / .8); transform: rotate(-1.5deg); max-width: 620px; }
+.hero-coupon .hc-main { padding: 22px 22px 20px; }
+.hero-coupon .hc-stub { position: relative; background: var(--sun); border-radius: 0 0 18px 18px; padding: 16px 22px 18px; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 10px; }
+.hero-coupon .hc-stub::before { content: ""; position: absolute; left: 14px; right: 14px; top: -1px; border-top: 2px dashed rgb(28 30 35 / .28); }
+.hero-coupon .hc-notch { position: absolute; width: calc(var(--notch) * 2); height: calc(var(--notch) * 2); border-radius: 999px; background: rgb(var(--b700)); top: calc(var(--notch) * -1); }
+.hero-coupon .n1 { left: calc(var(--notch) * -1); }
+.hero-coupon .n2 { right: calc(var(--notch) * -1); }
+@media (min-width: 640px) {
+  .hero-coupon { grid-template-columns: 1fr 200px; }
+  .hero-coupon .hc-main { padding: 30px 30px 28px; }
+  .hero-coupon .hc-stub { border-radius: 0 18px 18px 0; flex-direction: column; justify-content: center; align-items: flex-start; padding: 24px; }
+  .hero-coupon .hc-stub::before { left: -1px; right: auto; top: 18px; bottom: 18px; border-top: 0; border-left: 2px dashed rgb(28 30 35 / .28); }
+  .hero-coupon .n2 { right: auto; left: calc(var(--notch) * -1); top: auto; bottom: calc(var(--notch) * -1); }
+}
+#rot { display: inline-block; transition: transform .35s var(--ease-out), opacity .3s; }
+#rot.swap-out { transform: translateY(-40%); opacity: 0; }
+#rot.swap-in { transform: translateY(40%); opacity: 0; transition: none; }
+
+/* ---------- Bill summary + celebration ---------- */
+.c-yay { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--leaf-50); color: var(--leaf); font-weight: 600; font-size: 16px; }
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.confetti i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: fall 2.6s var(--ease-out) forwards; }
+@keyframes fall { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(420px) rotate(540deg); } }
+
+/* step indicator (a real sequence, so numbered) */
+.c-steps { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: #6B6E7A; }
+.c-steps .st { display: flex; align-items: center; gap: 6px; }
+.c-steps .st b { width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; background: #E4E5EA; color: #555864; }
+.c-steps .st.on { color: var(--c-ink); font-weight: 600; }
+.c-steps .st.on b { background: rgb(var(--b600)); color: #fff; }
+.c-steps .st.done b { background: var(--leaf); color: #fff; }
+.c-steps .bar { flex: 1; max-width: 40px; height: 2px; background: #DADBE1; border-radius: 2px; }
+
+/* list rows */
+.c-list > * + * { border-top: 1px solid #F0F0F3; }
+.c-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; width: 100%; text-align: left; transition: background-color .2s; }
+.c-row:hover { background: #FAFAFB; }
+.c-ico { width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center; background: rgb(var(--b50)); color: rgb(var(--b700)); }
+
+/* FAQ */
+.c-faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; font-weight: 600; font-size: 16px; }
+.c-faq summary::-webkit-details-marker { display: none; }
+.c-faq summary .chev { transition: transform .25s; color: #8A8C96; }
+.c-faq[open] summary .chev { transform: rotate(180deg); }
+.c-faq p { padding: 0 18px 16px; color: var(--c-ink-3); font-size: 16px; line-height: 1.55; }
+
+.c-app .otp-box { border-radius: 12px; }
+
+/* ================= Usability pass (UI/UX Pro Max review) ================= */
+
+/* grey helper text passes 4.5:1 on white */
+.c-app .text-ink-4 { color: #6B6E7A; }
+
+/* sticky header and bottom bars never cover the focused control */
+html:has(body.c-app) { scroll-padding-top: 84px; scroll-padding-bottom: 104px; }
+.c-app :is(a, button, input, summary, label) { touch-action: manipulation; }
+.c-app :focus-visible { outline: 3px solid rgb(var(--b500)); outline-offset: 2px; border-radius: 10px; }
+
+/* skip link for keyboard users */
+.skip-link { position: absolute; left: 12px; top: -80px; z-index: 100; padding: 12px 16px; border-radius: 12px; background: #fff; color: var(--c-ink); font-weight: 600;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / .35); }
+.skip-link:focus { top: 12px; }
+
+/* bigger hit area without changing how a small control looks */
+.hit44 { position: relative; }
+.hit44::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+
+/* 44px touch targets on phones */
+.c-search input { align-self: stretch; }
+@media (max-width: 767px) {
+  .c-chip { height: 44px; }
+  .c-tabs button { height: 44px; }
+  .cp-act { height: 44px; padding: 0 18px; }
+}
+
+/* field errors sit right under the field */
+.field-error { display: flex; align-items: flex-start; gap: 6px; margin-top: 8px; font-size: 15px; font-weight: 500; color: #B42318; }
+[aria-invalid="true"], .is-invalid { border-color: #D92D20 !important; }

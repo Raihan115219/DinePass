@@ -3,91 +3,171 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Choose membership · DinePass</title>
+<title>Get DinePass</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="../assets/tw.js"></script>
-<script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="../assets/app.css">
+<link rel="stylesheet" href="../assets/consumer.css">
 <script src="../assets/icons.js"></script>
 <script src="../assets/data.js"></script>
 <script src="../assets/customer.js"></script>
 </head>
-<body class="text-ink font-sans" data-need="session">
-<main class="mx-auto max-w-6xl px-4 sm:px-6 pt-10 sm:pt-14">
+<body class="c-app has-buybar" data-need="session">
+<main class="mx-auto max-w-6xl px-4 sm:px-6 pt-4 sm:pt-8">
 
-  <div class="text-center max-w-2xl mx-auto rise">
-    <p class="eyebrow">Last step</p>
-    <h1 class="mt-2 text-[34px] sm:text-[48px] leading-[1.03] font-extrabold tracking-tight">Pick your pass</h1>
-    <p class="mt-3 text-ink-3 sm:text-lg">One online payment. Your coupons land in your account the same second.</p>
-    <p id="ref-note" class="hidden mt-5 mx-auto w-fit items-center gap-2 h-10 px-4 rounded-full glass text-sm"><span class="text-mint-600" data-icon="shield" data-cls="w-4 h-4"></span><span>Pay here, not in cash · <b id="ref-agent">Rahul Das</b> is credited automatically</span></p>
-  </div>
-
-  <section id="plans" class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-5 items-center"></section>
-
-  <section class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-4">
-    <div class="tile p-6"><span class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-600 grid place-items-center" data-icon="shield"></span><p class="mt-4 font-bold">No cash, ever</p><p class="mt-1 text-sm text-ink-3">Your field partner never handles money. You pay DinePass directly by UPI or card.</p></div>
-    <div class="tile p-6"><span class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-600 grid place-items-center" data-icon="qr"></span><p class="mt-4 font-bold">Scan, save, pay</p><p class="mt-1 text-sm text-ink-3">At the counter, scan the QR. The discount comes off before you pay.</p></div>
-    <div class="tile p-6"><span class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-600 grid place-items-center" data-icon="refund"></span><p class="mt-4 font-bold">7-day refund</p><p class="mt-1 text-sm text-ink-3">Changed your mind and haven't used a coupon? Get your money back.</p></div>
+  <!-- Hero -->
+  <section class="c-hero rounded-[20px] px-5 sm:px-10 py-7 sm:py-10">
+    <p class="text-[16px] font-medium text-white/90" id="kicker">One payment, a year of discounts</p>
+    <h1 class="mt-2 text-[38px] sm:text-[56px] leading-[.95] font-extrabold max-w-[16ch]">Pay <span class="tnum" id="h-price">₹999</span>. Save <span class="tnum" id="h-worth">₹5,400</span> or more on eating out.</h1>
+    <p class="mt-4 text-[17px] sm:text-[18px] text-white/90 max-w-[46ch] leading-snug">Buy a pass, your coupons arrive at once, and every partner restaurant in Kolkata takes them.</p>
+    <p class="mt-4 inline-flex flex-wrap gap-x-5 gap-y-1 text-[16px] font-medium"><span id="per-day"></span><span>Kolkata members saved ₹4.1 lakh last month</span></p>
+    <p id="ref-note" class="hidden mt-5 w-fit py-2 px-3.5 rounded-lg bg-black/20 text-[15px]"><span>Invited by <b id="ref-agent">Rahul Das</b>. Pay here, never in cash. They're credited automatically.</span></p>
   </section>
 
-  <section class="mt-16">
-    <h2 class="text-2xl font-extrabold tracking-tight">Where you can use it</h2>
-    <ul id="partners" class="mt-5 flex gap-4 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-2"></ul>
+  <section class="mt-8 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
+    <div class="min-w-0">
+      <h2 class="c-h2">Choose your pass</h2>
+      <p class="c-sub mt-0.5">All passes work at every partner restaurant</p>
+      <div id="plans" class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2" role="group" aria-label="Choose a pass"></div>
+
+      <!-- How it works -->
+      <div class="mt-5 c-card p-4 sm:p-5">
+        <p class="text-[16px] font-semibold">Pay your way</p>
+        <ul class="mt-3 flex flex-wrap gap-2" aria-label="Payment options">
+          <li class="c-tag !text-[14px] !px-2.5 !py-1.5 border border-[#E3E4E9] bg-white"><span class="w-5 h-5 rounded-md grid place-items-center text-white text-[11px] font-bold" style="background:#1A73E8" aria-hidden="true">G</span>Google Pay</li>
+          <li class="c-tag !text-[14px] !px-2.5 !py-1.5 border border-[#E3E4E9] bg-white"><span class="w-5 h-5 rounded-md grid place-items-center text-white text-[11px] font-bold" style="background:#5F259F" aria-hidden="true">P</span>PhonePe</li>
+          <li class="c-tag !text-[14px] !px-2.5 !py-1.5 border border-[#E3E4E9] bg-white"><span class="w-5 h-5 rounded-md grid place-items-center text-white text-[11px] font-bold" style="background:#00BAF2" aria-hidden="true">P</span>Paytm</li>
+          <li class="c-tag !text-[14px] !px-2.5 !py-1.5 border border-[#E3E4E9] bg-white"><span class="w-5 h-5 rounded-md grid place-items-center text-white text-[11px] font-bold" style="background:#00796B" aria-hidden="true">B</span>BHIM UPI</li>
+          <li class="c-tag !text-[14px] !px-2.5 !py-1.5 border border-[#E3E4E9] bg-white"><span data-icon="card" data-cls="w-5 h-5"></span>Debit or credit card</li>
+        </ul>
+        <p class="mt-3 text-[15px] text-ink-3 flex items-start gap-2"><span class="text-[#087443] mt-0.5" data-icon="shield" data-cls="w-5 h-5"></span>Payments secured by Razorpay. Full refund within 7 days if you haven't used a coupon.</p>
+      </div>
+
+      <h2 class="c-h2 mt-12">How it works</h2>
+      <ol class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <li class="c-card p-5 flex sm:block items-center gap-4"><span class="w-14 h-14 shrink-0 rounded-2xl bg-[#FFF1E6] grid place-items-center text-3xl emoji" aria-hidden="true">💳</span><div class="sm:mt-4"><p class="text-[14px] font-semibold text-brand-700">Step 1</p><p class="font-semibold text-[17px]">Buy your pass</p><p class="text-[14px] text-ink-3">Pay by UPI or card. Coupons land in your account instantly.</p></div></li>
+        <li class="c-card p-5 flex sm:block items-center gap-4"><span class="w-14 h-14 shrink-0 rounded-2xl bg-[#EEF2FF] grid place-items-center text-3xl emoji" aria-hidden="true">📱</span><div class="sm:mt-4"><p class="text-[14px] font-semibold text-brand-700">Step 2</p><p class="font-semibold text-[17px]">Eat, then scan</p><p class="text-[14px] text-ink-3">Scan the QR at the restaurant counter and pick a coupon.</p></div></li>
+        <li class="c-card p-5 flex sm:block items-center gap-4"><span class="w-14 h-14 shrink-0 rounded-2xl bg-[#E8F7EF] grid place-items-center text-3xl emoji" aria-hidden="true">🤑</span><div class="sm:mt-4"><p class="text-[14px] font-semibold text-brand-700">Step 3</p><p class="font-semibold text-[17px]">Pay the lower bill</p><p class="text-[14px] text-ink-3">The discount comes off first. You pay the rest in the app.</p></div></li>
+      </ol>
+
+      <h2 class="c-h2 mt-12">Use it at</h2>
+      <ul id="partners" class="mt-4 c-rail -mx-4 px-4 sm:mx-0 sm:px-0 pb-3"></ul>
+
+      <h2 class="c-h2 mt-10">Questions</h2>
+      <div class="mt-4 c-card divide-y divide-[#F0F0F3] overflow-hidden">
+        <details class="c-faq"><summary>Can I pay the field partner in cash?<span class="chev" data-icon="chevronDown"></span></summary><p>No. Every payment happens here, by UPI or card. Your field partner gets credit automatically when you pay online, so never hand cash to anyone.</p></details>
+        <details class="c-faq"><summary>When do I get my coupons?<span class="chev" data-icon="chevronDown"></span></summary><p>The second your payment goes through. They show up on your Home screen, ready to use.</p></details>
+        <details class="c-faq"><summary>How do I use a coupon?<span class="chev" data-icon="chevronDown"></span></summary><p>At the restaurant, open DinePass, tap Scan &amp; Pay and scan the QR at the counter. Pick a coupon, enter the bill, and pay the discounted amount.</p></details>
+        <details class="c-faq"><summary>What if I change my mind?<span class="chev" data-icon="chevronDown"></span></summary><p>If you haven't used any coupon, you get a full refund within 7 days of buying.</p></details>
+      </div>
+    </div>
+
+    <!-- Desktop summary -->
+    <aside class="hidden lg:block sticky top-24">
+      <div class="c-card p-6">
+        <div class="flex items-center justify-between gap-3"><p class="text-[22px] font-bold" id="sum-name">Gold pass</p><span class="emoji text-3xl" id="sum-medal" aria-hidden="true">🥇</span></div>
+        <dl class="mt-4 space-y-2.5 text-[15px]">
+          <div class="flex justify-between"><dt class="text-ink-3">Coupons</dt><dd class="font-semibold tnum" id="sum-coupons"></dd></div>
+          <div class="flex justify-between"><dt class="text-ink-3">Valid for</dt><dd class="font-semibold" id="sum-months"></dd></div>
+          <div class="flex justify-between"><dt class="text-ink-3">Coupon value</dt><dd class="font-semibold text-[#0B8F50] tnum" id="sum-worth"></dd></div>
+        </dl>
+        <div class="my-4 border-t border-dashed border-[#E4E4EA]"></div>
+        <div class="flex items-end justify-between"><p class="font-semibold">To pay</p><p class="text-[34px] leading-none font-extrabold tnum" id="sum-price"></p></div>
+        <button class="c-btn mt-5 w-full !h-14 !text-[17px]" data-buy>Buy now</button>
+        <p class="mt-3 text-[14px] text-ink-3">Pay by UPI or card. Full refund within 7 days if you use no coupon.</p>
+      </div>
+      <div class="mt-4 c-card p-4 flex items-center gap-3"><span class="emoji text-2xl">🙅</span><p class="text-[14px] text-ink-3"><b class="text-ink font-semibold">Never pay cash</b> to anyone for DinePass. Only pay inside the app.</p></div>
+    </aside>
   </section>
 </main>
 
-<div id="done" class="hidden fixed inset-0 z-[80] bg-white flex-col items-center justify-center text-center px-8">
-  <div class="relative">
-    <span class="ring absolute inset-0 rounded-full bg-mint-100"></span>
-    <svg class="check-circle relative w-24 h-24" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#0E8A5D"/><path class="check-path" d="M30 49l12 12 24-25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<!-- Mobile / tablet buy bar -->
+<div class="c-buybar lg:hidden">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 py-3 flex items-center gap-4">
+    <div class="min-w-0 flex-1">
+      <p class="text-[14px] text-ink-3 truncate" id="bar-sub"></p>
+      <p class="text-[24px] leading-tight font-extrabold tnum" id="bar-price"></p>
+    </div>
+    <button class="c-btn !h-[52px] !px-7 !text-[17px]" data-buy>Buy now</button>
   </div>
-  <h2 class="mt-8 text-3xl font-extrabold">You're a member</h2>
-  <p class="mt-2 text-ink-3"><span id="done-count">30</span> coupons are now in your account.</p>
-  <p class="mt-1 text-xs text-ink-4 font-mono" id="done-ref"></p>
+</div>
+
+<div id="done" class="hidden fixed inset-0 z-[80] bg-white flex-col items-center justify-center text-center px-8 overflow-hidden">
+  <div class="relative">
+    <span class="ring absolute inset-0 rounded-full bg-[#CDEFDC]"></span>
+    <svg class="check-circle relative w-24 h-24" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#0B8F50"/><path class="check-path" d="M30 49l12 12 24-25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <h2 class="mt-8 text-[34px] font-extrabold">You're a member</h2>
+  <p class="mt-2 text-[17px] text-ink-3"><span id="done-count">30</span> coupons are in your account. Go eat.</p>
+  <p class="mt-2 text-[13px] text-ink-3" id="done-ref"></p>
 </div>
 
 <script>
   const s = DP.guard();
   if (s) {
-    DP.header('plans'); DP.footer();
-    if (s.membership) document.querySelector('main .eyebrow').textContent = 'Renew or upgrade';
+    DP.header('plans', s.membership ? { back: 'wallet.html', title: 'Renew or upgrade' } : { back: 'login.html', title: 'Get DinePass' });
+    DP.footer();
+    if (s.membership) document.getElementById('kicker').textContent = 'Renew or upgrade your pass';
     if (s.ref) { const n = document.getElementById('ref-note'); n.classList.remove('hidden'); n.classList.add('flex'); document.getElementById('ref-agent').textContent = s.ref.name; }
 
-    document.getElementById('plans').innerHTML = DP.plans.map((p, i) => {
-      const hot = p.popular;
-      const perks = p.perks.map((k) => `<li class="flex items-start gap-2.5 text-sm"><span class="mt-0.5 w-5 h-5 shrink-0 rounded-full grid place-items-center ${hot ? 'bg-white/15 text-white' : 'bg-mint-50 text-mint-600'}">${icon('check', 'w-3 h-3', 3)}</span><span class="${hot ? 'text-white/85' : 'text-ink-2'}">${k}</span></li>`).join('');
-      return `<article class="${hot ? 'pass md:py-10' : 'tile'} p-7 flex flex-col rise" style="--i:${i + 1}" ${hot ? 'data-tilt' : ''}>
-        <div class="flex items-center justify-between">
-          <h2 class="text-lg font-extrabold">${p.name}</h2>
-          ${hot ? '<span class="text-[11px] font-extrabold tracking-[.14em] px-2.5 py-1 rounded-full bg-white/15 border border-white/25">MOST PICKED</span>' : `<span class="text-xs font-semibold text-ink-4">${p.note}</span>`}
-        </div>
-        <p class="mt-6 flex items-baseline gap-1.5"><span class="text-[46px] leading-none font-extrabold tracking-tight tnum">${DP.inr(p.price)}</span><span class="text-sm ${hot ? 'text-white/70' : 'text-ink-3'}">/ ${p.months} mo</span></p>
-        <p class="mt-2 text-sm ${hot ? 'text-white/70' : 'text-ink-3'}">${p.coupons} coupons · about ${DP.inr(Math.round(p.price / p.coupons))} each</p>
-        <ul class="mt-6 space-y-3 flex-1">${perks}</ul>
-        <button data-plan="${p.id}" class="press mt-8 w-full h-12 rounded-xl font-semibold text-sm ${hot ? 'bg-white text-ink hover:bg-brand-50' : 'btn-glow text-white'}">Get ${p.name}</button>
-      </article>`;
-    }).join('');
-    DP.tilt();
+    /* sample value of a coupon: the average discount members get across live offers */
+    const live = DP.offers.filter((o) => o.active);
+    const avgValue = Math.round(live.reduce((a, o) => a + (o.type === 'flat' ? o.value : o.cap), 0) / live.length / 10) * 10;
+    const worth = (p) => p.coupons * avgValue;
+    const MEDAL = { silver: '🥈', gold: '🥇', family: '👨‍👩‍👧' };
+    let pick = DP.plans.find((p) => p.popular).id;
 
-    document.getElementById('partners').innerHTML = DP.restaurants.filter((r) => r.status === 'live').map((r) => `
-      <li class="shrink-0 w-[200px] vt-wrap"><div class="rounded-[20px] overflow-hidden bg-white">
-        ${DP.cover(r, `<div class="relative h-full p-4 flex flex-col justify-end"><p class="font-bold drop">${r.name}</p><p class="text-xs text-white/80">${r.area}</p></div>`, 'h-32')}
-      </div></li>`).join('');
+    const gold = DP.plans.find((p) => p.popular);
+    document.getElementById('h-price').textContent = DP.inr(gold.price);
+    document.getElementById('per-day').textContent = `Under ₹${Math.ceil(gold.price / (gold.months * 30.4))} a day, less than one cutting chai`;
+    document.getElementById('h-worth').textContent = DP.inr(Math.floor(worth(gold) / 100) * 100);
 
-    document.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => {
-      const p = DP.plans.find((x) => x.id === b.dataset.plan);
+    function draw() {
+      document.getElementById('plans').innerHTML = DP.plans.map((p) => {
+        const on = p.id === pick;
+        return `<button type="button" aria-pressed="${on}" data-plan="${p.id}" class="c-plan press">
+          ${p.popular ? '<span class="c-ribbon">Most bought</span>' : ''}
+          <div class="flex items-center justify-between gap-2 ${p.popular ? 'mt-1' : ''}">
+            <span class="flex items-center gap-2"><span class="emoji text-2xl" aria-hidden="true">${MEDAL[p.id]}</span><span class="text-[19px] font-bold">${p.name}</span></span>
+            <span class="radio"></span>
+          </div>
+          <p class="mt-3 flex items-baseline gap-1.5"><span class="text-[32px] leading-none font-extrabold tracking-tight tnum">${DP.inr(p.price)}</span><span class="text-[14px] text-ink-3">/ ${p.months} months</span></p>
+          <p class="mt-2 text-[15px] font-semibold text-[#087443]">Coupons worth up to ${DP.inr(worth(p))}</p>
+          <p class="mt-0.5 text-[14px] text-ink-3 tnum">${p.coupons} coupons, ${DP.inr(Math.round(p.price / p.coupons))} each. Under ₹${Math.ceil(p.price / (p.months * 30.4))} a day.</p>
+          <ul class="mt-4 space-y-2">${p.perks.map((k) => `<li class="flex items-start gap-2 text-[14px] text-ink-2"><span class="mt-0.5 w-[18px] h-[18px] shrink-0 rounded-full grid place-items-center bg-[#E8F7EF] text-[#0B8F50]">${icon('check', 'w-3 h-3', 3)}</span>${k}</li>`).join('')}</ul>
+        </button>`;
+      }).join('');
+      document.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => { pick = b.dataset.plan; draw(); }));
+      const p = DP.plans.find((x) => x.id === pick);
+      document.getElementById('sum-name').textContent = p.name + ' pass';
+      document.getElementById('sum-medal').textContent = MEDAL[p.id];
+      document.getElementById('sum-coupons').textContent = p.coupons;
+      document.getElementById('sum-months').textContent = p.months + ' months';
+      document.getElementById('sum-worth').textContent = 'up to ' + DP.inr(worth(p));
+      document.getElementById('sum-price').textContent = DP.inr(p.price);
+      document.getElementById('bar-sub').textContent = `${p.name}: ${p.coupons} coupons for ${p.months} months`;
+      document.getElementById('bar-price').textContent = DP.inr(p.price);
+    }
+    draw();
+
+    document.getElementById('partners').innerHTML = DP.restaurants.filter((r) => r.status === 'live').map((r) => `<li class="w-[250px]">${DP.restCard(r, { href: '#' })}</li>`).join('');
+    document.querySelectorAll('#partners a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); DP.toast('Buy a pass to use coupons here'); }));
+
+    document.querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click', () => {
+      const p = DP.plans.find((x) => x.id === pick);
       DP.pay({
-        amount: p.price, title: p.name + ' membership', sub: `${p.coupons} coupons · ${p.months} months${s.ref ? ' · via ' + s.ref.code : ''}`,
+        amount: p.price, title: p.name + ' pass', sub: `${p.coupons} coupons for ${p.months} months${s.ref ? ', sold by ' + s.ref.name : ''}`,
         onSuccess: ({ method }) => {
           const st = DP.load();
           DP.startMembership(st, p.id, { method });
           document.getElementById('done-count').textContent = p.coupons;
-          document.getElementById('done-ref').textContent = st.membership.id + ' · ' + st.payments[0].gateway;
+          document.getElementById('done-ref').textContent = 'Membership ' + st.membership.id;
           const d = document.getElementById('done'); d.classList.remove('hidden'); d.classList.add('flex');
-          setTimeout(() => (location.href = 'wallet.html?new=1'), 2300);
+          DP.confetti(d, 60);
+          setTimeout(() => (location.href = 'wallet.html?new=1'), 2600);
         },
       });
     }));

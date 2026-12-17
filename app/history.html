@@ -3,47 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Payments · DinePass</title>
+<title>Payments | DinePass</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="../assets/tw.js"></script>
-<script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="../assets/app.css">
+<link rel="stylesheet" href="../assets/consumer.css">
 <script src="../assets/icons.js"></script>
 <script src="../assets/data.js"></script>
 <script src="../assets/customer.js"></script>
 </head>
-<body class="text-ink font-sans" data-need="session">
-<main class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-10">
+<body class="c-app" data-need="session">
+<main class="mx-auto max-w-4xl px-4 sm:px-6 pt-5 sm:pt-8">
   <div class="rise">
-    <p class="eyebrow">Every rupee, with a receipt</p>
-    <h1 class="mt-1.5 text-[30px] sm:text-[40px] leading-[1.05] font-extrabold tracking-tight">Payments</h1>
+    <h1 class="text-[26px] sm:text-[34px] leading-tight font-bold tracking-tight">Payments</h1>
+    <p class="c-sub mt-0.5">Every rupee you paid, with a receipt</p>
   </div>
 
-  <section class="mt-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
-    <div class="tile p-6 rise" style="--i:1"><p class="eyebrow">Total paid</p><p class="mt-2 text-[34px] leading-none font-extrabold tracking-tight tnum" data-count="0" data-prefix="₹" id="t-paid">₹0</p><p class="mt-2 text-sm text-ink-3">Membership and restaurant bills</p></div>
-    <div class="tile p-6 flex items-center justify-between gap-4 rise" style="--i:2"><div><p class="eyebrow">Saved with coupons</p><p class="mt-2 text-[34px] leading-none font-extrabold tracking-tight text-mint-700 tnum" data-count="0" data-prefix="₹" id="t-saved">₹0</p><p class="mt-2 text-sm text-ink-3"><span id="t-visits">0</span> restaurant visits</p></div><div id="ring"></div></div>
-    <div class="cta-tile p-6 flex flex-col justify-between rise" style="--i:3"><p class="eyebrow !text-white/60">Cash paid to staff</p><p class="text-[34px] leading-none font-extrabold tracking-tight">₹0</p><p class="text-sm text-white/75">Everything went through DinePass</p></div>
+  <section class="mt-5 c-save p-5 sm:p-6 flex items-center justify-between gap-4 rise" style="--i:1">
+    <div>
+      <p class="text-[14px] font-medium text-white/85">Total saved with coupons</p>
+      <p class="mt-1 text-[40px] sm:text-[48px] leading-none font-extrabold tracking-tight tnum" data-count="0" data-prefix="₹" id="t-saved">₹0</p>
+      <p class="mt-2 text-[14px] text-white/90">Across <span id="t-visits">0</span> restaurant visits. <span id="t-paid">₹0</span> paid in total.</p>
+    </div>
+    <div id="ring" class="bg-white rounded-full p-1.5 shadow-lg"></div>
   </section>
 
-  <div class="mt-12 flex flex-wrap items-end justify-between gap-4">
-    <h2 class="text-2xl font-extrabold tracking-tight">History</h2>
-    <div class="seg" role="tablist" id="filters">
-      <span class="seg-pill" id="pill"></span>
-      <button role="tab" data-f="all">All</button>
-      <button role="tab" data-f="redemption">Restaurant bills</button>
-      <button role="tab" data-f="membership">Membership</button>
+  <div class="mt-4 c-card p-4"><p class="text-[14px] text-ink-3"><b class="text-ink font-semibold">₹0 paid in cash.</b> Everything went through DinePass, so you always have a receipt.</p></div>
+
+  <div class="mt-9 flex flex-wrap items-end justify-between gap-3">
+    <h2 class="c-h2">History</h2>
+    <div class="c-tabs" role="group" aria-label="Filter payments" id="filters">
+      <button type="button" data-f="all">All</button>
+      <button type="button" data-f="redemption">Restaurant bills</button>
+      <button type="button" data-f="membership">Passes</button>
     </div>
   </div>
-  <section id="list" class="mt-6 space-y-8"></section>
+  <section id="list" class="mt-5 space-y-7"></section>
 </main>
 
 <div id="rcpt" class="hidden fixed inset-0 z-[70] items-end sm:items-center justify-center">
   <div class="overlay" data-close></div>
   <div role="dialog" aria-modal="true" aria-labelledby="rc-title" class="sheet relative z-[71] w-full sm:max-w-md max-h-[92vh] overflow-y-auto">
-    <div id="rc-body" class="zigzag bg-white rounded-t-[28px]" style="padding-bottom: max(34px, calc(18px + env(safe-area-inset-bottom, 0px)))"></div>
+    <div id="rc-body" class="zigzag bg-white rounded-t-[26px]" style="padding-bottom: max(34px, calc(18px + env(safe-area-inset-bottom, 0px)))"></div>
   </div>
 </div>
 
@@ -54,36 +58,33 @@
     const pays = s.payments || [];
     const bills = pays.filter((p) => p.kind === 'redemption');
     const saved = bills.reduce((a, p) => a + (p.discount || 0), 0), billSum = bills.reduce((a, p) => a + (p.bill || 0), 0);
-    document.getElementById('t-paid').dataset.count = pays.reduce((a, p) => a + p.amount, 0);
+    document.getElementById('t-paid').textContent = DP.inr(pays.reduce((a, p) => a + p.amount, 0));
     document.getElementById('t-saved').dataset.count = saved;
     document.getElementById('t-visits').textContent = bills.length;
-    document.getElementById('ring').innerHTML = DP.ring(saved, billSum || 1, { size: 84, stroke: 8, label: (billSum ? Math.round((saved / billSum) * 100) : 0) + '%', sub: 'off bills' });
+    document.getElementById('ring').innerHTML = DP.ring(saved, billSum || 1, { size: 84, stroke: 8, label: (billSum ? Math.round((saved / billSum) * 100) : 0) + '%', sub: 'off bills', color: '#0B8F50', track: '#E8F7EF' });
     DP.countUp();
 
     let f = 'all';
-    const pill = document.getElementById('pill');
     function render() {
-      document.querySelectorAll('[data-f]').forEach((b) => { const on = b.dataset.f === f; b.setAttribute('aria-selected', on); if (on) { pill.style.width = b.offsetWidth + 'px'; pill.style.transform = `translateX(${b.offsetLeft - 4}px)`; } });
+      document.querySelectorAll('[data-f]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === f));
       const rows = pays.filter((p) => f === 'all' || p.kind === f);
       const groups = {};
       rows.forEach((p) => { const k = new Date(p.at).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }); (groups[k] = groups[k] || []).push(p); });
       const host = document.getElementById('list');
-      if (!rows.length) { host.innerHTML = `<div class="tile p-10 text-center"><p class="font-semibold">No payments yet</p><p class="text-sm text-ink-3 mt-1">Your membership and restaurant payments will appear here.</p></div>`; return; }
+      if (!rows.length) { host.innerHTML = `<div class="c-card p-10 text-center"><p class="text-4xl emoji">🧾</p><p class="mt-3 font-semibold">No payments yet</p><p class="text-sm text-ink-3 mt-1">Your pass and restaurant payments will appear here.</p></div>`; return; }
       host.innerHTML = Object.entries(groups).map(([m, list]) => `
         <div>
-          <p class="eyebrow px-1">${m}</p>
-          <ul class="mt-3 tile overflow-hidden divide-y divide-line">
+          <h3 class="c-kicker px-1">${m}</h3>
+          <ul class="mt-2.5 c-card overflow-hidden c-list">
             ${list.map((p) => {
               const r = p.restaurantId ? DP.restaurant(p.restaurantId) : null;
-              const badge = r ? DP.cover(r, `<span class="relative h-full grid place-items-center text-xs font-extrabold">${r.initials}</span>`, 'w-12 h-12 rounded-2xl shrink-0 [&_.art]:hidden')
-                              : `<span class="w-12 h-12 shrink-0 rounded-2xl pass !rounded-2xl grid place-items-center">${logoMark('w-7 h-7')}</span>`;
-              return `<li><button data-id="${p.id}" class="w-full text-left flex items-center gap-4 px-4 sm:px-5 py-4 hover:bg-white/70 transition">
+              const badge = r ? DP.emojiBadge(r, 'w-12 h-12 text-[26px] rounded-2xl') : `<span class="w-12 h-12 shrink-0 rounded-2xl grid place-items-center bg-[#FFF4D6] text-[26px] emoji" aria-hidden="true">🎟️</span>`;
+              return `<li><button data-id="${p.id}" class="c-row">
                 ${badge}
-                <span class="flex-1 min-w-0"><span class="block text-[15px] font-semibold truncate">${DP.esc(p.title)}</span><span class="block text-xs text-ink-3 truncate">${DP.esc(p.sub)}</span></span>
-                <span class="hidden md:block w-40 text-xs text-ink-3">${DP.fmtDateTime(p.at)} · ${p.method}</span>
+                <span class="flex-1 min-w-0"><span class="block text-[16px] font-semibold truncate">${DP.esc(p.title)}</span><span class="block text-[13px] text-ink-3 truncate">${DP.fmtDateTime(p.at)}, paid by ${p.method}</span></span>
                 <span class="text-right shrink-0">
-                  <span class="block text-[15px] font-bold tnum">${DP.inr(p.amount)}</span>
-                  ${p.discount ? `<span class="inline-block mt-0.5 text-[11px] font-bold text-mint-700 bg-mint-50 px-1.5 py-0.5 rounded-md tnum">saved ${DP.inr(p.discount)}</span>` : `<span class="block text-[11px] text-ink-4">membership</span>`}
+                  <span class="block text-[16px] font-bold tnum">${DP.inr(p.amount)}</span>
+                  ${p.discount ? `<span class="c-tag c-tag-leaf mt-0.5 tnum">Saved ${DP.inr(p.discount)}</span>` : `<span class="block text-[14px] text-ink-3">Pass</span>`}
                 </span>
                 <span class="text-ink-4">${icon('chevronRight', 'w-4 h-4')}</span>
               </button></li>`;
@@ -94,41 +95,43 @@
     }
     document.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { f = b.dataset.f; render(); }));
     render();
-    document.fonts && document.fonts.ready.then(render);
 
     function receiptHtml(p) {
       const row = (k, v, cls = '') => `<div class="flex justify-between gap-4 py-2.5"><dt class="text-ink-3">${k}</dt><dd class="font-semibold text-right tnum ${cls}">${v}</dd></div>`;
       const r = p.restaurantId ? DP.restaurant(p.restaurantId) : null;
-      const head = r ? DP.cover(r, `<div class="relative h-full p-6 flex items-end gap-3">${DP.logoBadge(r, 'w-12 h-12 text-sm')}<div><p class="text-lg font-extrabold drop" id="rc-title">${r.name}</p><p class="text-xs text-white/80">${r.area}</p></div></div>`, 'h-32 rounded-t-[28px]')
-        : `<div class="pass !rounded-b-none h-32 p-6 flex items-end"><p class="text-lg font-extrabold" id="rc-title">${DP.esc(p.title)}</p></div>`;
+      const head = r ? DP.cover(r, `<div class="relative h-full p-6 flex items-end"><div><p class="text-[22px] font-bold drop text-white" id="rc-title">${r.name}</p><p class="text-[13px] text-white/85">${r.area}</p></div></div>`, 'rc-cover h-32 rounded-t-[26px]')
+        : `<div class="c-hero rounded-t-[26px] h-32 p-6 flex items-end justify-between"><p class="text-[22px] font-bold" id="rc-title">${DP.esc(p.title)}</p><span class="emoji text-5xl">🎟️</span></div>`;
       return `
         ${head}
         <div class="px-6 pt-6 text-center">
-          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-mint-700 bg-mint-50 px-2.5 py-1 rounded-full">${icon('check', 'w-3.5 h-3.5', 2.5)} Payment successful</span>
+          <span class="c-tag c-tag-leaf">${icon('check', 'w-3.5 h-3.5', 2.5)} Payment successful</span>
           <p class="mt-3 text-[44px] leading-none font-extrabold tracking-tight tnum">${DP.inr(p.amount)}</p>
-          <p class="mt-2 text-xs text-ink-4">${new Date(p.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+          <p class="mt-2 text-[13px] text-ink-4">${new Date(p.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+          ${p.discount ? `<p class="c-yay mt-4 justify-center">You saved ${DP.inr(p.discount)} on this bill</p>` : ''}
         </div>
-        <div class="mx-6 my-5 border-t-2 border-dashed border-line"></div>
-        <dl class="px-6 text-sm">
-          ${p.kind === 'redemption' ? row('Coupon', DP.esc(p.sub)) + row('Bill amount', DP.inr(p.bill)) + row('Discount', '− ' + DP.inr(p.discount), 'text-mint-600') + row('Redemption', `<span class="font-mono">${p.redemptionId}</span>`) + row('Coupon code', `<span class="font-mono">${p.couponId}</span>`)
+        <div class="mx-6 my-5 border-t-2 border-dashed border-[#E3E4E9]"></div>
+        <dl class="px-6 text-[15px]">
+          ${p.kind === 'redemption' ? row('Coupon', DP.esc(p.sub)) + row('Bill amount', DP.inr(p.bill)) + row('Discount', '− ' + DP.inr(p.discount), 'text-[#087443]') + row('Redemption', `<span class="font-mono">${p.redemptionId}</span>`) + row('Coupon code', `<span class="font-mono">${p.couponId}</span>`)
             : row('Includes', DP.esc(p.sub)) + row('Sold by', p.ref ? `<span class="font-mono">${p.ref}</span>` : 'Direct')}
           ${row('Method', p.method)}
           ${row('Payment ref', `<span class="font-mono text-xs">${p.gateway}</span>`)}
         </dl>
         <div class="px-6 pt-5 grid grid-cols-2 gap-3">
-          <button data-report class="press h-12 rounded-xl border border-line text-sm font-semibold">Report a problem</button>
-          <button data-dl class="btn-glow press h-12 rounded-xl text-white text-sm font-semibold inline-flex items-center justify-center gap-2">${icon('download', 'w-4 h-4')} Receipt</button>
+          <button data-report class="c-btn-ghost !text-ink !border-[#DEDFE5]">Need help?</button>
+          <button data-dl class="c-btn !h-12">${icon('download', 'w-4 h-4')} Receipt</button>
         </div>
-        <button data-close class="mt-3 mx-auto block text-sm font-semibold text-ink-3 hover:text-ink py-2">Close</button>`;
+        <button data-close class="mt-3 mx-auto block min-h-[44px] px-4 text-[15px] font-semibold text-ink-3 hover:text-ink">Close</button>`;
     }
 
     const dlg = document.getElementById('rcpt');
+    let release = () => {};
     function open(id) {
       const p = pays.find((x) => x.id === id);
       document.getElementById('rc-body').innerHTML = receiptHtml(p);
       dlg.classList.remove('hidden'); dlg.classList.add('flex');
       document.body.style.overflow = 'hidden';
       dlg.querySelectorAll('[data-close]').forEach((b) => (b.onclick = close));
+      release = DP.dialog(dlg, close);
       dlg.querySelector('[data-report]').onclick = () => { close(); DP.toast('Our team will call you within 24 hours'); };
       dlg.querySelector('[data-dl]').onclick = () => {
         const txt = `DinePass receipt\n\n${p.title}\n${p.sub}\nAmount paid: ${DP.inr(p.amount)}${p.discount ? `\nBill: ${DP.inr(p.bill)}\nDiscount: ${DP.inr(p.discount)}\nRedemption: ${p.redemptionId}` : ''}\nMethod: ${p.method}\nPayment ref: ${p.gateway}\nDate: ${new Date(p.at).toLocaleString('en-IN')}\nMobile: +91 ${s.phone}\n`;
@@ -136,8 +139,7 @@
         DP.toast('Receipt downloaded');
       };
     }
-    function close() { dlg.classList.add('hidden'); dlg.classList.remove('flex'); document.body.style.overflow = ''; }
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    function close() { dlg.classList.add('hidden'); dlg.classList.remove('flex'); document.body.style.overflow = ''; release(); release = () => {}; }
   }
 </script>
 </body>

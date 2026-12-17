@@ -3,124 +3,159 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>My coupons · DinePass</title>
+<title>Home | DinePass</title>
+<meta name="theme-color" content="#FFFFFF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="../assets/tw.js"></script>
-<script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="../assets/app.css">
+<link rel="stylesheet" href="../assets/consumer.css">
 <script src="../assets/icons.js"></script>
 <script src="../assets/data.js"></script>
 <script src="../assets/customer.js"></script>
 </head>
-<body class="text-ink font-sans" data-need="membership">
-<main class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-10">
+<body class="c-app" data-need="membership">
+<main class="mx-auto max-w-6xl px-4 sm:px-6 pt-5 sm:pt-8">
 
-  <div class="flex flex-wrap items-end justify-between gap-3 rise">
+  <div class="flex flex-wrap items-end justify-between gap-2 rise">
     <div>
-      <p class="eyebrow" id="today"></p>
-      <h1 class="mt-1.5 text-[30px] sm:text-[40px] leading-[1.05] font-extrabold tracking-tight" id="hello">Welcome back</h1>
+      <h1 class="text-[26px] sm:text-[34px] leading-tight font-bold tracking-tight" id="hello">Hi there <span class="emoji">👋</span></h1>
+      <p class="text-[15px] text-ink-3" id="hello-sub">Hungry? Your coupons are ready.</p>
     </div>
-    <p class="text-sm text-ink-3 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-mint-500 breathe"></span>Membership active</p>
   </div>
 
-  <!-- Bento -->
-  <section class="mt-7 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4" aria-label="Summary">
-    <div class="lg:col-span-5 rise" style="--i:1" id="pass"></div>
-
-    <div class="tile lg:col-span-4 p-6 flex flex-col rise" style="--i:2">
+  <!-- Savings + scan -->
+  <section class="mt-5 grid grid-cols-1 md:grid-cols-[1.35fr_1fr] gap-4" aria-label="Summary">
+    <div class="c-save p-5 sm:p-6 rise" style="--i:1">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <p class="eyebrow">You've saved</p>
-          <p class="mt-2 text-[40px] leading-none font-extrabold tracking-tight tnum" data-prefix="₹" data-count="0" id="saved">₹0</p>
-          <p class="mt-2 text-sm text-ink-3"><span id="visits">0</span> visits · avg <span id="avg">0</span>% off</p>
+          <p class="text-[16px] text-white/90">You've saved with DinePass</p>
+          <p class="mt-1 text-[44px] sm:text-[52px] leading-none font-extrabold tracking-tight tnum" data-prefix="₹" data-count="0" id="saved">₹0</p>
         </div>
-        <div id="ring"></div>
+        <a href="profile.html" class="hit44 shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-white/20 border border-white/30 text-[14px] font-semibold" id="tier"></a>
       </div>
-      <div class="mt-auto pt-5">
-        <p class="text-xs font-semibold text-ink-3 mb-2">Savings per visit</p>
-        <div class="flex items-end gap-1.5 h-14" id="bars" aria-hidden="true"></div>
+      <div class="mt-5">
+        <div class="flex items-center justify-between text-[13px] font-medium text-white/90"><span id="meter-l"></span><span id="meter-r" class="tnum"></span></div>
+        <div class="c-meter mt-2"><span id="meter" style="width:0%"></span></div>
+        <p class="mt-3 text-[15px] font-semibold" id="meter-msg"></p>
       </div>
     </div>
 
-    <a href="redeem.html" class="cta-tile md:col-span-2 lg:col-span-3 p-6 flex flex-col min-h-[200px] group rise" style="--i:3">
-      <div class="scan-ico">
-        <span class="corner tl !border-white !w-5 !h-5 !border-t-[3px] !border-l-[3px] absolute rounded-tl-lg"></span>
-        <span class="corner tr !border-white !w-5 !h-5 !border-t-[3px] !border-r-[3px] absolute right-0 rounded-tr-lg"></span>
-        <span class="corner bl !border-white !w-5 !h-5 !border-b-[3px] !border-l-[3px] absolute bottom-0 rounded-bl-lg"></span>
-        <span class="corner br !border-white !w-5 !h-5 !border-b-[3px] !border-r-[3px] absolute bottom-0 right-0 rounded-br-lg"></span>
-        <span class="bar"></span>
+    <a href="redeem.html" class="c-scan p-5 sm:p-6 flex flex-col min-h-[190px] group rise" style="--i:2">
+      <div class="flex items-start justify-between">
+        <span class="qr-ico"><span data-icon="qr" data-cls="w-8 h-8"></span></span>
       </div>
-      <p class="mt-auto pt-6 text-2xl font-extrabold tracking-tight">Scan &amp; pay</p>
-      <p class="text-sm text-white/75">At the restaurant counter</p>
-      <span class="absolute right-5 bottom-5 w-11 h-11 rounded-full bg-white text-ink grid place-items-center transition group-hover:translate-x-1"><span data-icon="arrowRight" data-cls="w-5 h-5"></span></span>
+      <p class="mt-auto pt-6 text-[30px] font-extrabold leading-none">Scan &amp; Pay</p>
+      <p class="mt-1.5 text-[16px] text-white/75">At the restaurant? Scan the QR on the counter, pick a coupon and pay the rest by UPI.</p>
     </a>
   </section>
 
+  <!-- Offer banners -->
+  <section class="mt-8" aria-label="Top deals">
+    <div id="banners" class="c-rail -mx-4 px-4 sm:mx-0 sm:px-0 pb-1"></div>
+    <div class="c-dots mt-3 sm:hidden" id="dots"></div>
+  </section>
+
+  <!-- Categories -->
+  <section class="mt-9" aria-labelledby="cat-h">
+    <h2 id="cat-h" class="c-h2">Aaj ki khabe?</h2>
+    <p class="c-sub mt-0.5">Pick what you're craving today</p>
+    <ul id="cats" class="mt-5 flex gap-3 sm:gap-5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:justify-between pb-1"></ul>
+  </section>
+
   <!-- Coupons -->
-  <section class="mt-14" aria-labelledby="coupons-h">
-    <div class="flex flex-wrap items-end justify-between gap-4">
+  <section id="expiring" class="hidden mt-10" aria-label="Coupons ending soon"></section>
+
+  <section class="mt-11" aria-labelledby="coupons-h">
+    <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 id="coupons-h" class="text-2xl font-extrabold tracking-tight">Your coupons</h2>
-        <p class="text-sm text-ink-3 mt-1" id="count-line"></p>
+        <h2 id="coupons-h" class="c-h2">Your coupons</h2>
+        <p class="c-sub mt-0.5" id="count-line"></p>
       </div>
-      <div class="seg" role="tablist" id="tabs">
-        <span class="seg-pill" id="pill"></span>
-        <button role="tab" data-tab="available">Available <span class="tnum text-ink-4" data-c="available"></span></button>
-        <button role="tab" data-tab="used">Used <span class="tnum text-ink-4" data-c="used"></span></button>
-        <button role="tab" data-tab="expired">Expired <span class="tnum text-ink-4" data-c="expired"></span></button>
+      <div class="c-tabs" role="group" aria-label="Filter coupons" id="tabs">
+        <button type="button" data-tab="available">Available <span class="tnum opacity-60" data-c="available"></span></button>
+        <button type="button" data-tab="used">Used <span class="tnum opacity-60" data-c="used"></span></button>
+        <button type="button" data-tab="expired">Expired <span class="tnum opacity-60" data-c="expired"></span></button>
       </div>
     </div>
-    <div id="chips" class="mt-5 flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1"></div>
-    <ul id="list" class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-live="polite"></ul>
+    <div id="chips" class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by restaurant"></div>
+    <ul id="list" class="mt-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" aria-live="polite"></ul>
   </section>
 
   <!-- Where to use -->
-  <section class="mt-16" aria-labelledby="where-h">
-    <div class="flex items-end justify-between gap-4">
-      <h2 id="where-h" class="text-2xl font-extrabold tracking-tight">Where to use them</h2>
-      <a href="partners.html" class="text-sm font-semibold text-brand-600 hover:underline">All restaurants</a>
+  <section class="mt-10 c-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4" aria-labelledby="invite-h">
+    <div class="flex-1">
+      <h2 id="invite-h" class="text-[22px] font-bold">Eating out with friends?</h2>
+      <p class="c-sub mt-1">Send them DinePass on WhatsApp so they save on their share of the bill too.</p>
     </div>
-    <ul id="places" class="mt-5 flex gap-4 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-2"></ul>
+    <a id="invite" target="_blank" rel="noopener" class="shrink-0 inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl bg-[#1FA855] hover:bg-[#178A45] text-white text-[16px] font-semibold"><span id="wa-ico"></span> Invite on WhatsApp</a>
+  </section>
+
+  <section class="mt-12" aria-labelledby="where-h">
+    <div class="flex items-end justify-between gap-4">
+      <div>
+        <h2 id="where-h" class="c-h2">Restaurants near you</h2>
+        <p class="c-sub mt-0.5">Every one takes DinePass coupons at the counter</p>
+      </div>
+      <a href="partners.html" class="hit44 shrink-0 text-[16px] font-semibold text-brand-700 hover:underline" aria-label="See all restaurants">See all</a>
+    </div>
+    <ul id="places" class="mt-4 c-rail -mx-4 px-4 sm:mx-0 sm:px-0 pb-3"></ul>
   </section>
 </main>
 
 <script>
   const s = DP.guard();
   if (s) {
-    DP.header('wallet'); DP.footer();
+    DP.header('wallet', { search: true }); DP.footer();
+    const plan = DP.plans.find((p) => p.id === s.membership.plan);
     const h = new Date().getHours();
     const first = s.name ? s.name.split(' ')[0] : '';
-    document.getElementById('hello').textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + (first ? ', ' + first : '');
-    document.getElementById('today').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
-    document.getElementById('pass').innerHTML = DP.pass(s);
-    DP.tilt();
+    document.getElementById('hello').innerHTML = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + (first ? ', ' + DP.esc(first) : '') + ' <span class="emoji" aria-hidden="true">👋</span>';
+    document.getElementById('hello-sub').textContent = `You have ${s.coupons.filter((c) => c.status === 'available').length} coupons ready to use.`;
+    document.getElementById('tier').innerHTML = `<span class="emoji" aria-hidden="true">${{ silver: '🥈', gold: '🥇', family: '👨‍👩‍👧' }[plan.id]}</span> ${plan.name} pass`;
 
     const by = (st) => s.coupons.filter((c) => c.status === st);
     const used = by('used');
     const saved = used.reduce((a, c) => a + (c.saved || 0), 0);
     const bills = (s.payments || []).filter((p) => p.kind === 'redemption');
+    const paid = s.membership.paid || plan.price;
     document.getElementById('saved').dataset.count = saved;
-    document.getElementById('visits').textContent = bills.length;
-    document.getElementById('avg').textContent = bills.length ? Math.round((bills.reduce((a, p) => a + p.discount, 0) / bills.reduce((a, p) => a + p.bill, 0)) * 100) : 0;
-    document.getElementById('ring').innerHTML = DP.ring(by('available').length, s.coupons.length, { label: by('available').length, sub: 'of ' + s.coupons.length + ' left' });
-    const bar = bills.slice(0, 8).reverse();
-    const maxD = Math.max(1, ...bar.map((p) => p.discount));
-    document.getElementById('bars').innerHTML = bar.length
-      ? bar.map((p, i) => `<span class="bar flex-1 rounded-t-md ${i === bar.length - 1 ? 'bg-brand-600' : 'bg-brand-200'}" style="height:${Math.max(12, (p.discount / maxD) * 100)}%;animation-delay:${i * 60}ms" title="${DP.inr(p.discount)} at ${DP.esc(p.title)}"></span>`).join('') + '<span class="flex-[3]"></span>'
-      : '<p class="text-xs text-ink-4 self-center">Your first visit will show here.</p>';
-    ['available', 'used', 'expired'].forEach((k) => (document.querySelector(`[data-c="${k}"]`).textContent = by(k).length));
+    const pct = Math.min(100, Math.round((saved / paid) * 100));
+    document.getElementById('meter-l').textContent = 'Pass value recovered';
+    document.getElementById('meter-r').textContent = `${DP.inr(saved)} / ${DP.inr(paid)}`;
+    setTimeout(() => (document.getElementById('meter').style.width = Math.max(4, pct) + '%'), 50);
+    document.getElementById('meter-msg').innerHTML = saved >= paid
+      ? 'Your pass has paid for itself. Everything from here is savings.'
+      : saved > 0 ? `Save ${DP.inr(paid - saved)} more and your pass has paid for itself.` : 'Use your first coupon and this starts filling up.';
     DP.countUp();
+
+    /* banners: one per restaurant, best deals first */
+    const live = DP.offers.filter((o) => o.active);
+    const seen = new Set();
+    const top = live.filter((o) => { if (seen.has(o.restaurantId)) return false; seen.add(o.restaurantId); return DP.restaurant(o.restaurantId).status === 'live'; });
+    const bannersEl = document.getElementById('banners');
+    bannersEl.innerHTML = top.map((o) => DP.banner(o, DP.restaurant(o.restaurantId))).join('');
+    const dots = document.getElementById('dots');
+    dots.innerHTML = top.map((_, i) => `<span class="${i ? '' : 'on'}"></span>`).join('');
+    const syncDots = () => {
+      const w = bannersEl.firstElementChild.offsetWidth + 14;
+      const i = Math.round(bannersEl.scrollLeft / w);
+      dots.querySelectorAll('span').forEach((d, k) => d.classList.toggle('on', k === i));
+    };
+    bannersEl.addEventListener('scroll', syncDots, { passive: true });
+    document.getElementById('cats').innerHTML = DP.cats.map((c) => `<li><a href="partners.html?q=${encodeURIComponent(c.q)}" class="c-cat"><span class="bubble emoji" style="--bg:${c.bg}" aria-hidden="true">${c.e}</span>${c.label}</a></li>`).join('');
+
+    ['available', 'used', 'expired'].forEach((k) => (document.querySelector(`[data-c="${k}"]`).textContent = by(k).length));
 
     let tab = 'available', place = '';
     const chipsEl = document.getElementById('chips');
     function chips() {
       const ids = [...new Set(by(tab).map((c) => c.restaurantId))];
-      chipsEl.innerHTML = [''].concat(ids).map((id) => {
+      chipsEl.innerHTML = ids.length < 2 ? '' : [''].concat(ids).map((id) => {
         const r = id && DP.restaurant(id);
-        return `<button class="chip press" aria-pressed="${place === id}" data-place="${id}">${r ? `<span class="dot cover grid place-items-center text-[9px] font-extrabold" style="--tone:${r.tone}">${r.initials}</span>${r.name}` : `<span class="dot grid place-items-center bg-ink/5 text-ink-3">${icon('store', 'w-3.5 h-3.5')}</span>All restaurants`}</button>`;
+        return `<button class="c-chip press" aria-pressed="${place === id}" data-place="${id}">${r ? `<span class="emoji" aria-hidden="true">${DP.lk(r).emoji}</span>${r.name}` : 'All restaurants'}</button>`;
       }).join('');
       chipsEl.querySelectorAll('[data-place]').forEach((b) => b.addEventListener('click', () => { place = b.dataset.place; chips(); list(); }));
     }
@@ -133,41 +168,48 @@
         const groups = {};
         items.forEach((c) => (groups[c.offerId] = (groups[c.offerId] || 0) + 1));
         html = Object.entries(groups).map(([oid, count]) => { const o = DP.offer(oid); return DP.ticket({ o, r: DP.restaurant(o.restaurantId), count }); }).join('');
-        document.getElementById('count-line').textContent = `${items.length} coupons across ${Object.keys(groups).length} offers`;
+        document.getElementById('count-line').textContent = `${items.length} coupons ready to use across ${Object.keys(groups).length} deals`;
       } else {
         html = items.map((c) => { const o = DP.offer(c.offerId); return DP.ticket({ o, r: DP.restaurant(o.restaurantId), coupon: c }); }).join('');
-        document.getElementById('count-line').textContent = tab === 'used' ? `${items.length} used · ${DP.inr(items.reduce((a, c) => a + (c.saved || 0), 0))} saved` : `${items.length} expired`;
+        document.getElementById('count-line').textContent = tab === 'used' ? `${items.length} used, ${DP.inr(items.reduce((a, c) => a + (c.saved || 0), 0))} saved` : `${items.length} expired`;
       }
-      el.innerHTML = html || `<li class="sm:col-span-2 lg:col-span-3 tile p-10 text-center"><p class="font-semibold">${tab === 'used' ? 'No coupons used yet' : tab === 'expired' ? 'Nothing has expired' : 'No coupons left here'}</p><p class="mt-1 text-sm text-ink-3">${tab === 'used' ? 'Coupons you use, and what you saved, show up here.' : 'Try another tab or restaurant.'}</p></li>`;
-      el.querySelectorAll(':scope > li').forEach((li, i) => { li.style.animation = `rise .5s var(--ease-out) ${i * 45}ms both`; });
+      el.innerHTML = html || `<li class="md:col-span-2 lg:col-span-3 c-card p-10 text-center"><p class="text-4xl emoji">${tab === 'used' ? '🍽️' : tab === 'expired' ? '✨' : '🎟️'}</p><p class="mt-3 font-semibold">${tab === 'used' ? 'No coupons used yet' : tab === 'expired' ? 'Nothing has expired' : 'No coupons left here'}</p><p class="mt-1 text-sm text-ink-3">${tab === 'used' ? 'Coupons you use, and what you saved, show up here.' : 'Try another tab or restaurant.'}</p></li>`;
     }
 
     const tabs = [...document.querySelectorAll('[data-tab]')];
-    const pill = document.getElementById('pill');
     function setTab(t) {
       tab = t; place = '';
-      tabs.forEach((b) => {
-        const on = b.dataset.tab === t;
-        b.setAttribute('aria-selected', on);
-        if (on) { pill.style.width = b.offsetWidth + 'px'; pill.style.transform = `translateX(${b.offsetLeft - 4}px)`; }
-      });
+      tabs.forEach((b) => b.setAttribute('aria-pressed', b.dataset.tab === t));
       chips(); list();
     }
     tabs.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
     setTab('available');
-    document.fonts && document.fonts.ready.then(() => setTab(tab));
 
     const avail = by('available');
-    document.getElementById('places').innerHTML = DP.restaurants.filter((r) => r.status === 'live').map((r) => {
+    /* coupons whose offer ends within 30 days, nearest end first */
+    const soon = {};
+    by('available').forEach((c) => { const o = DP.offer(c.offerId); if (DP.endsSoon(o)) soon[o.id] = (soon[o.id] || 0) + 1; });
+    const soonIds = Object.keys(soon).sort((a, b) => DP.daysLeft(DP.offer(a)) - DP.daysLeft(DP.offer(b)));
+    if (soonIds.length) {
+      const o = DP.offer(soonIds[0]), r = DP.restaurant(o.restaurantId), n = soon[o.id];
+      const ex = document.getElementById('expiring');
+      ex.innerHTML = `<div class="rounded-2xl border border-[#F5C2BC] bg-[#FEF3F2] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">
+        ${DP.emojiBadge(r, 'w-12 h-12 text-[26px] rounded-xl')}
+        <div class="flex-1 min-w-0"><p class="text-[17px] font-semibold">${n} ${r.name} coupon${n > 1 ? 's end' : ' ends'} ${DP.endsSoon(o).replace(/^Ends /, '')}</p>
+          <p class="text-[15px] text-ink-3">${o.title}. Use ${n > 1 ? 'them' : 'it'} before ${o.validity}.</p></div>
+        <a href="redeem.html?r=${r.id}&o=${o.id}" class="cp-act !h-11 shrink-0 justify-center">Use now</a></div>`;
+      ex.classList.remove('hidden');
+    }
+
+    document.getElementById('wa-ico').innerHTML = DP.waIcon();
+    document.getElementById('invite').href = DP.waLink(`I use DinePass for eating out in Kolkata: 30 coupons for ₹999, up to 50% off at places like The Biryani Room and Ilish Ghar. Take a look: ${location.origin}/app/login.html`);
+
+    document.getElementById('places').innerHTML = DP.restaurants.filter((r) => r.status === 'live').sort((a, b) => DP.lk(a).km - DP.lk(b).km).map((r) => {
       const n = avail.filter((c) => c.restaurantId === r.id).length;
-      return `<li class="shrink-0 w-[220px]"><a href="redeem.html?r=${r.id}" class="vt-wrap block">
-        <div class="rounded-[20px] overflow-hidden bg-white">
-          ${DP.cover(r, `<div class="relative h-full p-4 flex flex-col justify-end"><p class="font-bold drop">${r.name}</p><p class="text-xs text-white/80">${r.cuisine}</p></div>`, 'h-32')}
-          <div class="px-4 py-3 flex items-center justify-between text-sm"><span class="text-ink-3 flex items-center gap-1">${icon('mapPin', 'w-3.5 h-3.5')}${r.area}</span><span class="font-bold tnum ${n ? 'text-brand-600' : 'text-ink-4'}">${n} left</span></div>
-        </div></a></li>`;
+      return `<li class="w-[260px] sm:w-[280px]">${DP.restCard(r, { mine: n })}</li>`;
     }).join('');
 
-    if (new URLSearchParams(location.search).get('new')) setTimeout(() => DP.toast(s.coupons.length + ' coupons added to your account'), 400);
+    if (new URLSearchParams(location.search).get('new')) setTimeout(() => DP.toast(s.coupons.length + ' coupons added. Time to eat out!'), 400);
   }
 </script>
 </body>

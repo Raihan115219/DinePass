@@ -3,3 +3,6 @@
 .vscode/
 .DS_Store
 Thumbs.db
+
+# local backup of the first UI (already in git history)
+_old-ui/

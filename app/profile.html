@@ -3,61 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Account · DinePass</title>
+<title>Account | DinePass</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="../assets/tw.js"></script>
-<script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="../assets/app.css">
+<link rel="stylesheet" href="../assets/consumer.css">
 <script src="../assets/icons.js"></script>
 <script src="../assets/data.js"></script>
 <script src="../assets/customer.js"></script>
 </head>
-<body class="text-ink font-sans" data-need="session">
-<main class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-10">
-  <h1 class="text-[30px] sm:text-[40px] leading-[1.05] font-extrabold tracking-tight rise">Account</h1>
+<body class="c-app" data-need="session">
+<main class="mx-auto max-w-5xl px-4 sm:px-6 pt-5 sm:pt-8">
+  <h1 class="text-[28px] sm:text-[34px] font-bold mb-4">Account</h1>
 
-  <section class="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-    <div class="lg:col-span-7 space-y-5">
-      <div class="tile overflow-hidden rise" style="--i:1">
-        <div class="h-28 avatar-grad relative overflow-hidden"><div class="absolute inset-0 opacity-40" style="background-image: radial-gradient(rgb(255 255 255 / .3) 1px, transparent 1.3px); background-size: 14px 14px"></div></div>
-        <div class="px-6 pb-6 flex flex-wrap items-end gap-4">
-          <span class="-mt-10 w-20 h-20 shrink-0 rounded-3xl avatar-grad ring-4 ring-white grid place-items-center text-2xl font-extrabold text-white shadow-lift" id="av"></span>
-          <div class="flex-1 min-w-0 pb-1">
-            <p class="text-xl font-extrabold truncate" id="nm"></p>
-            <p class="text-sm text-ink-3 tnum" id="ph"></p>
-          </div>
-          <span class="mb-1 inline-flex items-center gap-1 text-xs font-bold text-mint-700 bg-mint-50 px-2.5 py-1 rounded-full"><span data-icon="shield" data-cls="w-3.5 h-3.5"></span> Verified number</span>
+  <section class="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-5 items-start">
+    <div class="space-y-5 min-w-0">
+      <div class="c-card p-5 flex items-center gap-4 rise">
+        <span class="w-16 h-16 shrink-0 rounded-full grid place-items-center text-[22px] font-bold text-white bg-gradient-to-br from-brand-400 to-brand-700 shadow-lg" id="av"></span>
+        <div class="flex-1 min-w-0">
+          <p class="text-[22px] font-semibold leading-tight truncate" id="nm"></p>
+          <p class="text-[15px] text-ink-3 tnum" id="ph"></p>
+          <span class="mt-1.5 c-tag c-tag-leaf"><span data-icon="shield" data-cls="w-3.5 h-3.5"></span> Verified number</span>
         </div>
       </div>
 
-      <div class="tile p-2 rise" style="--i:2">
-        <p class="eyebrow px-4 pt-4 pb-2">Security &amp; help</p>
-        <button id="change" class="w-full flex items-center gap-4 p-4 rounded-2xl text-left hover:bg-white transition">
-          <span class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-600 grid place-items-center" data-icon="phone"></span>
-          <span class="flex-1"><span class="block font-semibold">Change or recover number</span><span class="block text-sm text-ink-3">New SIM? Keep your coupons and history.</span></span>
-          <span class="text-ink-4" data-icon="chevronRight" data-cls="w-4 h-4"></span></button>
-        <a href="history.html" class="flex items-center gap-4 p-4 rounded-2xl hover:bg-white transition">
-          <span class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-600 grid place-items-center" data-icon="receipt"></span>
-          <span class="flex-1"><span class="block font-semibold">Receipts</span><span class="block text-sm text-ink-3">Download any payment receipt</span></span>
-          <span class="text-ink-4" data-icon="chevronRight" data-cls="w-4 h-4"></span></a>
-        <button id="help" class="w-full flex items-center gap-4 p-4 rounded-2xl text-left hover:bg-white transition">
-          <span class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-600 grid place-items-center" data-icon="help"></span>
-          <span class="flex-1"><span class="block font-semibold">Help and refunds</span><span class="block text-sm text-ink-3">033 4000 2210 · 9am–10pm</span></span>
-          <span class="text-ink-4" data-icon="chevronRight" data-cls="w-4 h-4"></span></button>
+      <div class="grid grid-cols-3 gap-3 rise" style="--i:1">
+        <a href="wallet.html" class="c-card p-4 text-center"><p class="text-[24px] font-bold tnum" id="st-left">0</p><p class="text-[13px] text-ink-3">coupons left</p></a>
+        <a href="history.html" class="c-card p-4 text-center"><p class="text-[24px] font-bold tnum text-[#087443]" id="st-saved">₹0</p><p class="text-[13px] text-ink-3">saved</p></a>
+        <a href="history.html" class="c-card p-4 text-center"><p class="text-[24px] font-bold tnum" id="st-visits">0</p><p class="text-[13px] text-ink-3">visits</p></a>
+      </div>
+
+      <div class="c-card overflow-hidden c-list rise" style="--i:2">
+        <a href="wallet.html" class="c-row"><span class="c-ico" data-icon="ticket"></span><span class="flex-1"><span class="block font-semibold text-[16px]">My coupons</span><span class="block text-[14px] text-ink-3">See what's left and where to use it</span></span><span class="text-ink-4" data-icon="chevronRight" data-cls="w-4 h-4"></span></a>
+        <a href="history.html" class="c-row"><span class="c-ico" data-icon="receipt"></span><span class="flex-1"><span class="block font-semibold text-[16px]">Payments &amp; receipts</span><span class="block text-[14px] text-ink-3">Download any receipt</span></span><span class="text-ink-4" data-icon="chevronRight" data-cls="w-4 h-4"></span></a>
+        <a href="plans.html" class="c-row"><span class="c-ico" data-icon="sparkle"></span><span class="flex-1"><span class="block font-semibold text-[16px]">Renew or upgrade pass</span><span class="block text-[14px] text-ink-3">Get more coupons, add family</span></span><span class="text-ink-4" data-icon="chevronRight" data-cls="w-4 h-4"></span></a>
+        <button id="change" class="c-row"><span class="c-ico" data-icon="phone"></span><span class="flex-1"><span class="block font-semibold text-[16px]">Change or recover number</span><span class="block text-[14px] text-ink-3">New SIM? Keep your coupons and history</span></span><span class="text-ink-4" data-icon="chevronRight" data-cls="w-4 h-4"></span></button>
+        <a id="invite" target="_blank" rel="noopener" class="c-row"><span class="c-ico !bg-[#E7F7EE] !text-[#178A45]" id="wa-ico"></span><span class="flex-1"><span class="block font-semibold text-[16px]">Invite friends on WhatsApp</span><span class="block text-[14px] text-ink-3">Share DinePass with people you eat out with</span></span><span class="text-ink-4" data-icon="chevronRight" data-cls="w-4 h-4"></span></a>
+        <button id="help" class="c-row"><span class="c-ico" data-icon="help"></span><span class="flex-1"><span class="block font-semibold text-[16px]">Help &amp; refunds</span><span class="block text-[14px] text-ink-3">Call 033 4000 2210, 9am to 10pm</span></span><span class="text-ink-4" data-icon="chevronRight" data-cls="w-4 h-4"></span></button>
       </div>
 
       <div class="flex flex-wrap gap-3 rise" style="--i:3">
-        <button id="out" class="press h-12 px-5 rounded-xl bg-white border border-line text-sm font-semibold inline-flex items-center gap-2"><span data-icon="logout" data-cls="w-4 h-4"></span> Sign out</button>
-        <button id="reset" class="press h-12 px-5 rounded-xl border border-dashed border-line text-sm font-semibold text-ink-3">Reset demo data</button>
+        <button id="out" class="c-btn-ghost !text-ink !border-[#DEDFE5]"><span data-icon="logout" data-cls="w-4 h-4"></span> Log out</button>
+        <button id="reset" class="press h-12 px-5 rounded-xl border border-dashed border-[#D3D4DB] text-[14px] font-semibold text-ink-3">Reset demo data</button>
       </div>
     </div>
 
-    <aside class="lg:col-span-5 space-y-5 rise" style="--i:2">
+    <aside class="space-y-4 rise lg:sticky lg:top-24 order-first lg:order-none" style="--i:2">
       <div id="passbox"></div>
-      <dl class="tile p-2 text-sm" id="mem"></dl>
+      <dl class="c-card text-[15px] c-list overflow-hidden" id="mem"></dl>
     </aside>
   </section>
 </main>
@@ -65,37 +61,39 @@
 <!-- Recovery sheet -->
 <div id="rec" class="hidden fixed inset-0 z-[70] items-end sm:items-center justify-center">
   <div class="overlay" data-close></div>
-  <div role="dialog" aria-modal="true" aria-labelledby="rec-title" class="sheet relative z-[71] w-full sm:max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] shadow-sheet px-6 pt-6" style="padding-bottom: max(22px, env(safe-area-inset-bottom, 0px))">
+  <div role="dialog" aria-modal="true" aria-labelledby="rec-title" class="sheet relative z-[71] w-full sm:max-w-md bg-white rounded-t-[26px] sm:rounded-[26px] shadow-sheet px-6 pt-6" style="padding-bottom: max(22px, env(safe-area-inset-bottom, 0px))">
     <div class="flex items-center justify-between">
-      <h2 id="rec-title" class="text-lg font-extrabold">Change mobile number</h2>
-      <button data-close class="press w-9 h-9 rounded-xl bg-ground grid place-items-center" aria-label="Close"><span data-icon="x" data-cls="w-4 h-4"></span></button>
+      <h2 id="rec-title" class="text-[20px] font-bold">Change mobile number</h2>
+      <button data-close class="press w-11 h-11 rounded-xl bg-[#F3F4F6] grid place-items-center" aria-label="Close"><span data-icon="x" data-cls="w-4 h-4"></span></button>
     </div>
     <div data-step="choose" class="mt-5 space-y-3">
-      <button data-go="have" class="press w-full text-left flex gap-3 p-4 rounded-2xl border border-line hover:border-brand-300">
-        <span class="w-11 h-11 shrink-0 rounded-2xl bg-brand-50 text-brand-600 grid place-items-center" data-icon="phone"></span>
-        <span><span class="block font-semibold">I still have my old number</span><span class="block text-sm text-ink-3 mt-0.5">Confirm with codes on both numbers. Instant.</span></span>
+      <button data-go="have" class="press w-full text-left flex gap-3 p-4 rounded-2xl border border-[#E3E4E9] hover:border-brand-300">
+        <span class="c-ico" data-icon="phone"></span>
+        <span><span class="block font-semibold">I still have my old number</span><span class="block text-[14px] text-ink-3 mt-0.5">Confirm with OTPs on both numbers. Instant.</span></span>
       </button>
-      <button data-go="lost" class="press w-full text-left flex gap-3 p-4 rounded-2xl border border-line hover:border-brand-300">
-        <span class="w-11 h-11 shrink-0 rounded-2xl bg-amber-50 text-amber-700 grid place-items-center" data-icon="lock"></span>
-        <span><span class="block font-semibold">I lost my old number</span><span class="block text-sm text-ink-3 mt-0.5">Prove it's you with your membership and last payment. Reviewed within 24 hours.</span></span>
+      <button data-go="lost" class="press w-full text-left flex gap-3 p-4 rounded-2xl border border-[#E3E4E9] hover:border-brand-300">
+        <span class="c-ico !bg-amber-50 !text-amber-700" data-icon="lock"></span>
+        <span><span class="block font-semibold">I lost my old number</span><span class="block text-[14px] text-ink-3 mt-0.5">Prove it's you with your membership ID and last payment. Reviewed within 24 hours.</span></span>
       </button>
     </div>
     <form data-step="have" class="mt-5 space-y-3" hidden novalidate>
-      <label for="new1" class="block text-sm font-semibold text-ink-2">New mobile number</label>
-      <input id="new1" inputmode="numeric" maxlength="10" placeholder="10-digit number" class="w-full h-12 px-4 rounded-xl border border-line focus:border-brand-500 focus:shadow-focus outline-none tnum">
-      <p class="text-xs text-ink-3">We'll send a code to your current number and the new one.</p>
-      <button class="btn-glow press w-full h-12 rounded-xl text-white font-semibold">Send codes</button>
+      <label for="new1" class="block text-[14px] font-semibold text-ink-2">New mobile number</label>
+      <input id="new1" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98765 43210" aria-describedby="new1-help new1-err" class="w-full h-12 px-4 rounded-xl border-[1.5px] border-[#DCDDE3] focus:border-brand-500 focus:shadow-focus outline-none tnum">
+      <p id="new1-help" class="text-[15px] text-ink-3">We'll send an OTP to your current number and the new one.</p>
+      <p id="new1-err" class="field-error hidden" role="alert">Enter the new 10-digit mobile number.</p>
+      <button class="c-btn w-full !h-12">Send OTPs</button>
     </form>
     <form data-step="lost" class="mt-5 space-y-3" hidden novalidate>
-      <div><label for="mid" class="block text-sm font-semibold text-ink-2 mb-1.5">Membership ID</label><input id="mid" placeholder="MB-55184" class="w-full h-12 px-4 rounded-xl border border-line focus:border-brand-500 focus:shadow-focus outline-none font-mono uppercase"></div>
-      <div><label for="lastpay" class="block text-sm font-semibold text-ink-2 mb-1.5">Amount of your last payment</label><input id="lastpay" inputmode="numeric" placeholder="₹" class="w-full h-12 px-4 rounded-xl border border-line focus:border-brand-500 focus:shadow-focus outline-none tnum"></div>
-      <div><label for="new2" class="block text-sm font-semibold text-ink-2 mb-1.5">New mobile number</label><input id="new2" inputmode="numeric" maxlength="10" placeholder="10-digit number" class="w-full h-12 px-4 rounded-xl border border-line focus:border-brand-500 focus:shadow-focus outline-none tnum"></div>
-      <button class="btn-glow press w-full h-12 rounded-xl text-white font-semibold">Submit for review</button>
+      <div><label for="mid" class="block text-[14px] font-semibold text-ink-2 mb-1.5">Membership ID</label><input id="mid" placeholder="MB-55184" aria-describedby="lost-err" class="w-full h-12 px-4 rounded-xl border-[1.5px] border-[#DCDDE3] focus:border-brand-500 focus:shadow-focus outline-none font-mono uppercase"></div>
+      <div><label for="lastpay" class="block text-[14px] font-semibold text-ink-2 mb-1.5">Amount of your last payment</label><input id="lastpay" inputmode="numeric" placeholder="₹" class="w-full h-12 px-4 rounded-xl border-[1.5px] border-[#DCDDE3] focus:border-brand-500 focus:shadow-focus outline-none tnum"></div>
+      <div><label for="new2" class="block text-[14px] font-semibold text-ink-2 mb-1.5">New mobile number</label><input id="new2" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98765 43210" aria-describedby="lost-err" class="w-full h-12 px-4 rounded-xl border-[1.5px] border-[#DCDDE3] focus:border-brand-500 focus:shadow-focus outline-none tnum"></div>
+      <p id="lost-err" class="field-error hidden" role="alert"></p>
+      <button class="c-btn w-full !h-12">Submit for review</button>
     </form>
     <div data-step="sent" class="mt-6 text-center" hidden>
-      <span class="mx-auto w-14 h-14 rounded-full bg-mint-50 text-mint-600 grid place-items-center check-circle" data-icon="check" data-cls="w-7 h-7"></span>
+      <span class="mx-auto w-14 h-14 rounded-full bg-[#E8F7EF] text-[#0B8F50] grid place-items-center check-circle" data-icon="check" data-cls="w-7 h-7"></span>
       <p class="mt-4 font-bold" id="sent-title">Request received</p>
-      <p class="mt-1 text-sm text-ink-3" id="sent-body"></p>
+      <p class="mt-1 text-[14px] text-ink-3" id="sent-body"></p>
       <button data-close class="press mt-5 w-full h-12 rounded-xl bg-ink text-white font-semibold">Done</button>
     </div>
   </div>
@@ -105,45 +103,62 @@
   const s = DP.guard();
   if (s) {
     DP.header('account'); DP.footer();
-    document.getElementById('av').innerHTML = s.name ? s.name.split(' ').map((w) => w[0]).join('') : icon('user', 'w-8 h-8');
+    document.getElementById('av').innerHTML = s.name ? s.name.split(' ').map((w) => w[0]).join('').slice(0, 2) : icon('user', 'w-8 h-8');
     document.getElementById('nm').textContent = s.name || 'DinePass member';
     document.getElementById('ph').textContent = '+91 ' + s.phone;
+    const coupons = s.coupons || [];
+    document.getElementById('st-left').textContent = coupons.filter((c) => c.status === 'available').length;
+    document.getElementById('st-saved').textContent = DP.inr(coupons.reduce((a, c) => a + (c.saved || 0), 0));
+    document.getElementById('st-visits').textContent = (s.payments || []).filter((p) => p.kind === 'redemption').length;
     const mem = document.getElementById('mem');
     if (s.membership) {
       document.getElementById('passbox').innerHTML = DP.pass(s);
       DP.tilt();
       const p = DP.plans.find((x) => x.id === s.membership.plan);
       const row = (k, v) => `<div class="flex justify-between gap-4 px-4 py-3.5"><dt class="text-ink-3">${k}</dt><dd class="font-semibold text-right">${v}</dd></div>`;
-      mem.innerHTML = row('Plan', p.name + ' · ' + DP.inr(p.price)) + row('Membership ID', `<span class="font-mono">${s.membership.id}</span>`) + row('Valid till', DP.fmtDate(s.membership.end)) + row('Sold by', s.membership.ref ? `${s.membership.ref.name} <span class="font-mono text-ink-3 text-xs">${s.membership.ref.code}</span>` : 'Bought directly') + `<a href="plans.html" class="flex items-center justify-between px-4 py-3.5 font-semibold text-brand-600 hover:bg-white rounded-xl">Renew or upgrade plan ${icon('arrowRight', 'w-4 h-4')}</a>`;
+      mem.innerHTML = row('Pass', p.name + ', ' + DP.inr(p.price)) + row('Membership ID', s.membership.id) + row('Valid till', DP.fmtDate(s.membership.end)) + row('Sold by', s.membership.ref ? `${s.membership.ref.name} <span class="text-ink-3 text-[14px]">${s.membership.ref.code}</span>` : 'Bought directly') + `<a href="plans.html" class="flex items-center justify-between px-4 py-3.5 font-semibold text-brand-600 hover:bg-brand-50">Renew or upgrade</a>`;
     } else {
-      mem.innerHTML = `<a href="plans.html" class="flex items-center justify-between px-4 py-4 font-semibold text-brand-600">Buy a membership ${icon('arrowRight', 'w-4 h-4')}</a>`;
+      document.getElementById('passbox').innerHTML = `<a href="plans.html" class="c-hero rounded-[20px] p-6 block"><p class="text-[16px] text-white/90">No pass yet</p><p class="mt-1 text-[30px] font-extrabold leading-[.95]">Buy coupons.<br>Eat out. Pay half.</p><span class="mt-4 inline-flex items-center h-10 px-4 rounded-lg bg-white text-ink text-[16px] font-semibold">Get DinePass</span></a>`;
+      mem.classList.add('hidden');
     }
 
     const rec = document.getElementById('rec');
     const step = (n) => rec.querySelectorAll('[data-step]').forEach((el) => (el.hidden = el.dataset.step !== n));
-    const open = () => { step('choose'); rec.classList.remove('hidden'); rec.classList.add('flex'); };
-    const close = () => { rec.classList.add('hidden'); rec.classList.remove('flex'); };
+    let release = () => {};
+    const open = () => { step('choose'); rec.classList.remove('hidden'); rec.classList.add('flex'); release = DP.dialog(rec, close); };
+    const close = () => { rec.classList.add('hidden'); rec.classList.remove('flex'); release(); release = () => {}; };
     document.getElementById('change').addEventListener('click', open);
     rec.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
     rec.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => step(b.dataset.go)));
     const ok10 = (id) => document.getElementById(id).value.replace(/\D/g, '').length === 10;
     rec.querySelector('[data-step="have"]').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!ok10('new1')) return DP.toast('Enter a 10-digit number', 'warn');
-      document.getElementById('sent-title').textContent = 'Codes sent';
-      document.getElementById('sent-body').textContent = 'Enter both codes to finish. Your coupons and history move with you.';
+      const n1 = document.getElementById('new1'), e1 = document.getElementById('new1-err');
+      if (!ok10('new1')) { e1.classList.remove('hidden'); n1.setAttribute('aria-invalid', 'true'); n1.focus(); return; }
+      e1.classList.add('hidden'); n1.removeAttribute('aria-invalid');
+      document.getElementById('sent-title').textContent = 'OTPs sent';
+      document.getElementById('sent-body').textContent = 'Enter both OTPs to finish. Your coupons and history move with you.';
       step('sent');
     });
     rec.querySelector('[data-step="lost"]').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!document.getElementById('mid').value.trim() || !ok10('new2')) return DP.toast('Fill in your membership ID and new number', 'warn');
+      const le = document.getElementById('lost-err');
+      const bad = !document.getElementById('mid').value.trim() ? ['mid', 'Enter your membership ID. It starts with MB-, and it is on your pass.'] : !ok10('new2') ? ['new2', 'Enter the new 10-digit mobile number.'] : null;
+      ['mid', 'new2'].forEach((id) => document.getElementById(id).removeAttribute('aria-invalid'));
+      if (bad) { le.textContent = bad[1]; le.classList.remove('hidden'); const f = document.getElementById(bad[0]); f.setAttribute('aria-invalid', 'true'); f.focus(); return; }
+      le.classList.add('hidden');
       document.getElementById('sent-title').textContent = 'Sent for review';
       document.getElementById('sent-body').textContent = 'Ticket RC-' + Math.floor(1000 + Math.random() * 8999) + '. We will call the new number within 24 hours. Coupons stay locked until then.';
       step('sent');
     });
+    document.getElementById('wa-ico').innerHTML = DP.waIcon('w-5 h-5');
+    document.getElementById('invite').href = DP.waLink(`I use DinePass for eating out in Kolkata: 30 coupons for ₹999, up to 50% off. Take a look: ${location.origin}/app/login.html`);
     document.getElementById('help').addEventListener('click', () => DP.toast('Refunds within 7 days if no coupon is used'));
     document.getElementById('out').addEventListener('click', () => { const st = DP.load(); st.lastPhone = st.phone; delete st.phone; DP.save(st); location.href = 'login.html'; });
-    document.getElementById('reset').addEventListener('click', () => { DP.reset(); location.href = 'login.html'; });
+    document.getElementById('reset').addEventListener('click', () => {
+      if (!confirm('Reset demo data? This removes the sample coupons, payments and login from this browser.')) return;
+      DP.reset(); location.href = 'login.html';
+    });
   }
 </script>
 </body>
