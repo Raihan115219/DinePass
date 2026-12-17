@@ -329,28 +329,45 @@
   DP.offerTerms = (o) => o.type === 'percent' ? `Saves up to ${DP.inr(o.cap)}` : o.type === 'bogo' ? `Second one free, worth up to ${DP.inr(o.cap)}` : o.minBill ? `On bills of ${DP.inr(o.minBill)} or more` : 'One per visit';
 
   /* Coupon: coloured strip with the deal, details on the right */
+  /* One plain line that says what the coupon is for, without repeating the amount on the stub.
+     "Flat ₹200 off on ₹1,200+" -> "On bills of ₹1,200 or more"; "50% off Mutton Galouti platter" -> "Mutton Galouti platter, up to ₹250" */
+  DP.offerDetail = function (o) {
+    let rest = o.title.replace(/^(flat\s+)?(₹[\d,]+|\d+%)\s+off\s*/i, '').replace(/^buy 1 get 1\s*/i, '');
+    if (rest === o.title) return o.title;
+    rest = rest.replace(/^(on|a|an)\s+/i, '').trim();
+    if (!rest || /^₹/.test(rest)) rest = '';
+    const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+    if (o.type === 'flat') return o.minBill ? `${rest ? cap(rest) : 'On bills'} of ${DP.inr(o.minBill)} or more` : cap(rest || 'Any bill');
+    return `${cap(rest || 'Any bill')}, up to ${DP.inr(o.cap)}`;
+  };
+  DP.shortDate = (s) => s.split(' ').slice(0, 2).join(' ');
+
+  /* Coupon: turmeric stub with the deal; the card says where, what for, and how many are left */
   DP.ticket = function ({ o, r, count, coupon }) {
     const used = coupon && coupon.status === 'used';
     const expired = coupon && coupon.status === 'expired';
-    const lk = DP.lk(r);
-    const foot = used
-      ? `<span class="text-[14px] text-ink-3">Used ${DP.fmtDate(coupon.usedAt)}</span><span class="c-tag c-tag-leaf tnum">${icon('check', 'w-3.5 h-3.5', 2.8)} Saved ${DP.inr(coupon.saved)}</span>`
-      : expired
-      ? `<span class="text-[14px] text-ink-3">Ended ${DP.fmtDate(coupon.expires)}</span><span class="text-[14px] font-semibold text-ink-3">Expired</span>`
-      : `${DP.endsSoon(o) ? `<span class="c-tag ends-soon bg-[#FDECEA] text-[#B42318]">${DP.endsSoon(o)}</span>` : `<span class="text-[14px] text-ink-3">Valid till ${o.validity}</span>`}<a href="redeem.html?r=${r.id}&o=${o.id}" class="cp-act">Use now</a>`;
+    const soon = !used && !expired && DP.endsSoon(o);
+    const meta = used ? `Used ${DP.fmtDate(coupon.usedAt)}`
+      : expired ? `Ended ${DP.fmtDate(coupon.expires)}`
+      : [count ? `${count} left` : '', soon ? '' : `till ${DP.shortDate(o.validity)}`].filter(Boolean).join(', ');
+    const action = used
+      ? `<span class="c-tag c-tag-leaf tnum shrink-0">${icon('check', 'w-3.5 h-3.5', 2.8)} Saved ${DP.inr(coupon.saved)}</span>`
+      : expired ? `<span class="text-[14px] font-semibold text-ink-3 shrink-0">Expired</span>`
+      : `<a href="redeem.html?r=${r.id}&o=${o.id}" class="cp-act shrink-0">Use now</a>`;
     return `
     <li class="cp-wrap ${used ? 'is-used' : ''} ${expired ? 'is-off' : ''}">
       <div class="cp" style="--tone:${r.tone}" ${used || expired ? '' : 'data-tilt="7"'}>
         <div class="cp-strip"><span>${DP.offerShort(o)}</span></div>
         <div class="cp-body">
-          <div class="flex items-start gap-3">
+          <div class="flex items-center gap-3">
             ${DP.emojiBadge(r)}
-            <div class="min-w-0 flex-1"><p class="font-semibold text-[17px] leading-tight truncate">${r.name}</p><p class="mt-0.5 text-[14px] text-ink-3 truncate">${r.area}</p></div>
-            ${count ? `<span class="c-tag c-tag-sun shrink-0 tnum">${count} left</span>` : ''}
+            <div class="min-w-0 flex-1"><p class="font-semibold text-[17px] leading-tight line-clamp-2">${r.name}</p><p class="mt-0.5 text-[14px] text-ink-3 truncate">${r.area}</p></div>
           </div>
-          <p class="mt-3 text-[16px] font-semibold leading-snug flex items-start gap-1.5">${DP.offerVeg[o.id] ? `<span class="mt-[3px]">${DP.vegMark(DP.offerVeg[o.id])}</span>` : ''}<span>${o.title}</span></p>
-          <p class="mt-0.5 text-[14px] text-ink-3">${DP.offerTerms(o)}</p>
-          <div class="mt-auto pt-3 mt-3 border-t border-dashed border-[#E6DED0] flex items-center justify-between gap-3">${foot}</div>
+          <p class="mt-3 text-[15px] font-medium leading-snug text-ink-2 flex items-start gap-1.5">${DP.offerVeg[o.id] ? `<span class="mt-[2px]">${DP.vegMark(DP.offerVeg[o.id])}</span>` : ''}<span>${DP.offerDetail(o)}</span></p>
+          <div class="mt-auto pt-3 mt-3 border-t border-dashed border-[#E6DED0] flex items-center justify-between gap-2">
+            <span class="min-w-0 flex items-center gap-1.5 flex-wrap text-[14px] text-ink-3 tnum">${soon ? `<span class="c-tag ends-soon bg-[#FDECEA] text-[#B42318]">${soon}</span>` : ''}${meta ? `<span>${meta}</span>` : ''}</span>
+            ${action}
+          </div>
         </div>
       </div>
     </li>`;

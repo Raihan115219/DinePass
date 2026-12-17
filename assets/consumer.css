@@ -431,3 +431,7 @@ body.c-app { overflow-x: clip; }
 /* stagger the stub glint so coupons don't flash in sync */
 .cp-wrap:nth-child(3n+2) .cp-strip { --gd: 1.6s; }
 .cp-wrap:nth-child(3n) .cp-strip { --gd: 3.1s; }
+
+/* coupon action never wraps onto two lines */
+.cp-act { white-space: nowrap; flex-shrink: 0; justify-content: center; }
+.cp { min-height: 0; }

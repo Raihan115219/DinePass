@@ -250,9 +250,8 @@
             <div class="cp" style="--tone:${R.tone}">
               <div class="cp-strip"><span class="!text-[15px]">${DP.offerShort(o)}</span></div>
               <div class="cp-body !py-3">
-                <p class="text-[15px] font-semibold leading-snug">${o.title}</p>
-                <p class="mt-0.5 text-[13px] text-ink-3">${DP.offerTerms(o)}. ${groups[oid]} left.</p>
-                <div class="mt-2.5 flex justify-end"><span class="apply text-[15px] font-semibold text-brand-700">Apply</span><span class="applied c-tag c-tag-leaf">${icon('check', 'w-3.5 h-3.5', 3)} Applied</span></div>
+                <p class="text-[15px] font-semibold leading-snug">${DP.offerDetail(o)}</p>
+                <div class="mt-2.5 flex items-center justify-between gap-2"><span class="text-[14px] text-ink-3 tnum">${groups[oid]} left</span><span class="apply text-[15px] font-semibold text-brand-700">Apply</span><span class="applied c-tag c-tag-leaf">${icon('check', 'w-3.5 h-3.5', 3)} Applied</span></div>
               </div>
             </div>
           </button></li>`;
